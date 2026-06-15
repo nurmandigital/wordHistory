@@ -2,6 +2,22 @@ import { getTimeline } from "../services/timeline.service.js";
 import { MetadataValidationError } from "../utils/metadata-validator.js";
 
 const documentPath = "docs/skripsi.docx";
+const args = process.argv.slice(2);
+
+// --help support
+if (args.includes("--help")) {
+  console.log("\nUsage: npm run history");
+  console.log("\nDisplays the full version timeline for the document.");
+  console.log("Shows version IDs, timestamps, notes, and change summaries.\n");
+  process.exit(0);
+}
+
+// Extra arguments check
+if (args.length > 0) {
+  console.error("\n❌ Error: This command does not accept arguments.\n");
+  console.log("Usage: npm run history\n");
+  process.exit(1);
+}
 
 try {
   const timeline = getTimeline(documentPath);

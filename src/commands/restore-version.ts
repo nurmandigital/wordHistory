@@ -2,9 +2,26 @@ import { restoreVersion, loadMetadata } from "../services/version.service.js";
 import { MetadataValidationError } from "../utils/metadata-validator.js";
 
 const documentPath = "docs/skripsi.docx";
+const args = process.argv.slice(2);
 
-// ambil versionId dari command line argument
-const versionId = process.argv[2];
+// --help support
+if (args.includes("--help")) {
+  console.log("\nUsage: npm run restore <versionId>");
+  console.log("Example: npm run restore 20260608_223720");
+  console.log("\nRestores a previously saved version of the document.");
+  console.log("Run without arguments to see available versions.\n");
+  process.exit(0);
+}
+
+// Extra arguments check
+if (args.length > 1) {
+  console.error("\n❌ Error: Too many arguments.\n");
+  console.log("Usage: npm run restore <versionId>");
+  console.log("Example: npm run restore 20260608_223720\n");
+  process.exit(1);
+}
+
+const versionId = args[0]?.trim() || "";
 
 /**
  * Wrapped in async IIFE because restoreVersion is now async.

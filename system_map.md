@@ -50,7 +50,7 @@ Version control operations.
 - `loadMetadata(documentPath: string): Metadata` - Load metadata.json (validates contents first)
 - `saveMetadata(documentPath: string, metadata: Metadata): void` - Save metadata.json
 - `saveVersion(documentPath: string, note?: string): Promise<string | null>` - Create new version with hash checking and optional snapshot note
-- `restoreVersion(documentPath: string, versionId: string): void` - Restore to specific version, creates automatic `.backup`, and sets `currentVersion` in metadata
+- `restoreVersion(documentPath: string, versionId: string): Promise<void>` - Restore to specific version, creates automatic `.backup`, and sets `currentVersion` in metadata
 
 **Key Features:**
 
@@ -64,7 +64,7 @@ Timeline retrieval operations.
 
 **Functions:**
 
-- `getTimeline(documentPath: string): Promise<TimelineEntry[]>` - Load metadata and construct history entries with `isCurrent` and `isLatest` flags, sorted descending (newest first). Computes diff summaries for each version relative to its previous version.
+- `getTimeline(documentPath: string): TimelineEntry[]` - Load metadata and construct history entries with `isCurrent` and `isLatest` flags, sorted descending (newest first). Computes diff summaries for each version relative to its previous version.
 
 #### compare.service.ts
 
@@ -182,8 +182,9 @@ Functions to validate, backup, and auto-recover `metadata.json`.
 
 **Functions:**
 
-- `validateMetadata(metadataPath: string): Promise<boolean>`
-- Extends `MetadataValidationError` class to include backup paths and recovery recommendations.
+- `validateMetadata(data: any, metadataPath: string): Metadata` - Validates parsed metadata object structure; throws `MetadataValidationError` on invalid data
+- `backupCorruptedMetadata(metadataPath: string): string | null` - Creates a timestamped `.corrupted.TIMESTAMP` backup of the metadata file; returns backup path or null
+- `MetadataValidationError` - Error class carrying `message`, `recoveryHint`, `metadataPath`, and optional `backupPath`
 
 ## Data Flow
 

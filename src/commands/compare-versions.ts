@@ -2,15 +2,52 @@ import { compareVersions } from "../services/compare.service.js";
 import { MetadataValidationError } from "../utils/metadata-validator.js";
 
 const documentPath = "docs/skripsi.docx";
-const versionId1 = process.argv[2];
-const versionId2 = process.argv[3];
+const args = process.argv.slice(2);
 
-if (!versionId1 || !versionId2) {
-  console.log("Usage: npm run compare-versions <versionId1> <versionId2>");
+// --help support
+if (args.includes("--help")) {
+  console.log("\nUsage: npm run compare-versions <versionId1> <versionId2>");
   console.log(
     "Example: npm run compare-versions 20260608_223720 20260608_224119",
   );
   console.log("Example: npm run compare-versions 20260608_223720 current");
+  console.log(
+    "\nCompares two saved versions of the document paragraph by paragraph.\n",
+  );
+  process.exit(0);
+}
+
+// Filter out --help before counting
+const positionalArgs = args.filter((a) => !a.startsWith("--"));
+
+// Missing required arguments
+if (positionalArgs.length < 2) {
+  console.error("\n❌ Error: Two version IDs are required.\n");
+  console.log("Usage: npm run compare-versions <versionId1> <versionId2>");
+  console.log(
+    "Example: npm run compare-versions 20260608_223720 20260608_224119",
+  );
+  console.log("Example: npm run compare-versions 20260608_223720 current\n");
+  process.exit(1);
+}
+
+// Extra arguments check
+if (positionalArgs.length > 2) {
+  console.error("\n❌ Error: Too many arguments.\n");
+  console.log("Usage: npm run compare-versions <versionId1> <versionId2>");
+  console.log(
+    "Example: npm run compare-versions 20260608_223720 20260608_224119\n",
+  );
+  process.exit(1);
+}
+
+const versionId1 = positionalArgs[0].trim();
+const versionId2 = positionalArgs[1].trim();
+
+// Empty string guard
+if (!versionId1 || !versionId2) {
+  console.error("\n❌ Error: Version IDs cannot be empty.\n");
+  console.log("Usage: npm run compare-versions <versionId1> <versionId2>\n");
   process.exit(1);
 }
 

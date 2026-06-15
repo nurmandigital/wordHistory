@@ -2,7 +2,7 @@
 
 ## Milestone v0.1.1 - Engine Stabilization
 
-Status: In Progress
+Status: In Progress (STAB-007 and STAB-008 remaining)
 
 Goal: Memastikan Word History Engine stabil sebelum masuk ke Tauri Desktop.
 
@@ -10,10 +10,10 @@ Goal: Memastikan Word History Engine stabil sebelum masuk ke Tauri Desktop.
 
 - [x] STAB-001: Metadata Validation
 - [x] STAB-002: Corrupted Metadata Handling with Auto-recovery backup
-- [ ] STAB-003: Graceful check for missing version files in versions/
+- [x] STAB-003: Graceful check for missing version files in versions/
 - [x] STAB-004: Current version tracking in metadata.json on restore
-- [ ] STAB-005: User-friendly CLI error messages instead of raw stack traces
-- [ ] STAB-006: CLI Command argument validation
+- [x] STAB-005: User-friendly CLI error messages instead of raw stack traces
+- [x] STAB-006: CLI Command argument validation
 - [ ] STAB-007: Automated testing (save, restore, compare)
 - [ ] STAB-008: Code cleanup and unused files removal
 
@@ -52,9 +52,10 @@ Goal: Menyediakan tampilan riwayat versi (timeline) yang lengkap dan informatif 
 
 ### STAB-003: Missing Version File
 
-- **Status**: Open
+- **Status**: Completed
 - **Description**: Cek keberadaan file di `.wordhistory/versions/` sebelum melakukan restore atau compare.
 - **Expected**: Tampilkan error user-friendly jika file fisik versi hilang.
+- **Implementation**: `src/utils/version-validator.ts` — `validateVersionFile()` checks file existence, readability, and DOCX integrity via mammoth. Called in `restoreVersion()` (hard fail before backup/overwrite) and `compareVersions()` (hard fail for both version paths).
 
 ### STAB-004: Current Version Tracking
 
@@ -64,13 +65,15 @@ Goal: Menyediakan tampilan riwayat versi (timeline) yang lengkap dan informatif 
 
 ### STAB-005: Friendly Error Messages
 
-- **Status**: Open
+- **Status**: Completed
 - **Description**: Semua command menampilkan pesan yang mudah dipahami user, bukan raw stack trace.
+- **Implementation**: All 6 commands (`save`, `restore`, `history`, `compare-versions`, `read`, `explore`) use consistent `❌ Error: <message>` format with `process.exit(1)`. `MetadataValidationError` handled with structured output including location, backup path, and recovery hint.
 
 ### STAB-006: Command Validation
 
-- **Status**: Open
+- **Status**: Completed
 - **Description**: Validasi kelengkapan argument command sebelum diproses (misal: memunculkan petunjuk penggunaan).
+- **Implementation**: All 6 commands have: `--help` flag support, extra argument rejection (display usage + exit(1)), `trim()` on all string arguments, `fs.existsSync()` file existence check for `read` and `explore` commands.
 
 ### STAB-007: Automated Testing
 
