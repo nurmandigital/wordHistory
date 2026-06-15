@@ -56,7 +56,7 @@ Tasks:
 - [x] Improve README
 - [x] Add sample document workflow
 - [ ] Add automated testing (STAB-007)
-- [ ] Cleanup technical debt (STAB-008)
+- [x] Cleanup technical debt (STAB-008)
 
 Success Criteria: Engine dapat digunakan tanpa bug untuk save, restore, dan compare.
 
