@@ -12,10 +12,7 @@ build/
 .env
 
 # Word History test documents
-docs/*
-!docs/.gitkeep
-!docs/sample/
-!docs/sample/sample.docx
+docs/
 
 # History storage
 .wordhistory/

@@ -24,6 +24,14 @@ Example:
 npm run restore 20260608_223720
 ```
 
+### View Version History Timeline
+
+```bash
+npm run history
+```
+
+Shows the complete history timeline of saved versions, indicating which version is currently active (`[CURRENT]`) and which is the latest (`[LATEST]`).
+
 ### Compare Versions
 
 ```bash
@@ -96,6 +104,7 @@ docs/
 - ✅ Backup before restore
 - ✅ Version comparison with structured output
 - ✅ Paragraph and word-level diffing
+- ✅ Current version tracking and timeline visualization
 
 ## Tech Stack
 

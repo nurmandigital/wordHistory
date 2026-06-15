@@ -8,13 +8,9 @@ import {
   VersionComparisonResult,
   ParagraphComparison,
   VersionInfo,
+  WordChange,
 } from "../types/comparison.js";
 import { Version } from "../types/version.js";
-
-export interface WordChange {
-  type: "added" | "removed" | "unchanged";
-  value: string;
-}
 
 export interface ParagraphChange {
   type: "added" | "removed" | "unchanged";
@@ -24,11 +20,17 @@ export interface ParagraphChange {
 
 export function compareWords(oldText: string, newText: string): WordChange[] {
   const diff = Diff.diffWords(oldText, newText);
+  let position = 0;
 
-  return diff.map((part: any) => ({
-    type: part.added ? "added" : part.removed ? "removed" : "unchanged",
-    value: part.value,
-  }));
+  return diff.map((part: any) => {
+    const change: WordChange = {
+      type: part.added ? "added" : part.removed ? "removed" : "unchanged",
+      value: part.value,
+      position,
+    };
+    position += part.value.length;
+    return change;
+  });
 }
 
 export function compareParagraphs(
@@ -180,40 +182,77 @@ export async function compareVersions(
   // Step 9: Perform comparison
   const changes = compareParagraphs(paragraphs1, paragraphs2);
 
-  // Step 10: Transform to ParagraphComparison format
-  const paragraphComparisons: ParagraphComparison[] = changes.map((change) => {
-    if (change.type === "added") {
-      return {
-        index: change.index,
-        type: "added",
-        oldContent: null,
-        newContent: change.value,
-        wordChanges: undefined,
-      };
-    } else if (change.type === "removed") {
-      return {
-        index: change.index,
-        type: "removed",
-        oldContent: change.value,
-        newContent: null,
-        wordChanges: undefined,
-      };
-    } else {
-      // unchanged
-      return {
+  // Step 10 & 11: Transform to ParagraphComparison format with modification detection
+  const paragraphComparisons: ParagraphComparison[] = [];
+  let i = 0;
+  while (i < changes.length) {
+    const change = changes[i];
+    if (change.type === "unchanged") {
+      paragraphComparisons.push({
         index: change.index,
         type: "unchanged",
         oldContent: change.value,
         newContent: change.value,
         wordChanges: undefined,
-      };
-    }
-  });
+      });
+      i++;
+    } else {
+      // Collect consecutive removed changes
+      const removedGroup: ParagraphChange[] = [];
+      while (i < changes.length && changes[i].type === "removed") {
+        removedGroup.push(changes[i]);
+        i++;
+      }
 
-  // Step 11: Detect modified paragraphs
-  // Modified = paragraph exists in both but with different content
-  // This requires more sophisticated detection - for now, we rely on diff library's output
-  // Future enhancement: detect modified paragraphs separately
+      // Collect consecutive added changes
+      const addedGroup: ParagraphChange[] = [];
+      while (i < changes.length && changes[i].type === "added") {
+        addedGroup.push(changes[i]);
+        i++;
+      }
+
+      const R = removedGroup.length;
+      const A = addedGroup.length;
+      const M = Math.min(R, A);
+
+      // Pair the first M removed/added changes as "modified"
+      for (let k = 0; k < M; k++) {
+        const removedItem = removedGroup[k];
+        const addedItem = addedGroup[k];
+        paragraphComparisons.push({
+          index: removedItem.index,
+          type: "modified",
+          oldContent: removedItem.value,
+          newContent: addedItem.value,
+          wordChanges: compareWords(removedItem.value, addedItem.value),
+        });
+      }
+
+      // Add remaining removed items
+      for (let k = M; k < R; k++) {
+        const removedItem = removedGroup[k];
+        paragraphComparisons.push({
+          index: removedItem.index,
+          type: "removed",
+          oldContent: removedItem.value,
+          newContent: null,
+          wordChanges: undefined,
+        });
+      }
+
+      // Add remaining added items
+      for (let k = M; k < A; k++) {
+        const addedItem = addedGroup[k];
+        paragraphComparisons.push({
+          index: addedItem.index,
+          type: "added",
+          oldContent: null,
+          newContent: addedItem.value,
+          wordChanges: undefined,
+        });
+      }
+    }
+  }
 
   // Step 12: Calculate summary statistics
   const summary = {

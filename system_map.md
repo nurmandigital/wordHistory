@@ -18,14 +18,15 @@ src/
 
 Thin entry points that parse arguments and call service functions.
 
-- **save-version.ts** - Save current document as new version
-- **restore-version.ts** - Restore document to specific version
+- **save-version.ts** - Save current document as new version (supports optional snapshot message)
+- **restore-version.ts** - Restore document to specific version (creates a `.backup` of the active file and updates `currentVersion` state)
 - **read-docx.ts** - Read and display DOCX content
 - **compare.ts** - Compare two documents word-by-word
 - **compare-paragraphs.ts** - Compare two documents paragraph-by-paragraph
 - **compare-versions.ts** - Compare two versions by versionId
 - **explore-docx.ts** - Explore paragraphs in a document
 - **explore-both.ts** - Explore paragraphs in two documents side-by-side
+- **history.ts** - Display version history timeline (with active/latest indicators and paragraph-based diff summaries)
 
 ### Services (`src/services/`)
 
@@ -46,16 +47,24 @@ Version control operations.
 
 **Functions:**
 
-- `loadMetadata(documentPath: string): Metadata` - Load metadata.json
+- `loadMetadata(documentPath: string): Metadata` - Load metadata.json (validates contents first)
 - `saveMetadata(documentPath: string, metadata: Metadata): void` - Save metadata.json
-- `saveVersion(documentPath: string): Promise<string | null>` - Create new version with hash checking
-- `restoreVersion(documentPath: string, versionId: string): void` - Restore to specific version
+- `saveVersion(documentPath: string, note?: string): Promise<string | null>` - Create new version with hash checking and optional snapshot note
+- `restoreVersion(documentPath: string, versionId: string): void` - Restore to specific version, creates automatic `.backup`, and sets `currentVersion` in metadata
 
 **Key Features:**
 
-- SHA256 hash-based change detection
-- Automatic duplicate prevention
-- Backup creation before restore
+- SHA256 hash-based change detection (duplicate prevention)
+- Automatic backup creation before restore
+- Active version tracking via `currentVersion` schema
+
+#### timeline.service.ts
+
+Timeline retrieval operations.
+
+**Functions:**
+
+- `getTimeline(documentPath: string): Promise<TimelineEntry[]>` - Load metadata and construct history entries with `isCurrent` and `isLatest` flags, sorted descending (newest first). Computes diff summaries for each version relative to its previous version.
 
 #### compare.service.ts
 
@@ -70,7 +79,7 @@ Document comparison operations.
 **Types:**
 
 - `WordChange: { type: "added" | "removed" | "unchanged", value: string }`
-- `ParagraphChange: { type: "added" | "removed" | "unchanged", value: string, index: number }`
+- `ParagraphChange: { type: "added" | "removed" | "unchanged" | "modified", oldContent: string | null, newContent: string | null, index: number }`
 
 ### Types (`src/types/`)
 
@@ -81,19 +90,43 @@ TypeScript type definitions.
 ```typescript
 interface Version {
   id: string; // Format: YYYYMMDD_HHmmss
-  filename: string; // Version file name
-  hash: string; // SHA256 hash of document
+  filename: string; // Version file name (e.g. YYYYMMDD_HHmmss.docx)
+  hash: string; // SHA256 hash of document content
   createdAt: string; // ISO timestamp
-  note?: string; // Optional note
+  note?: string; // Optional snapshot message/description
 }
 ```
 
 #### metadata.ts
 
 ```typescript
+interface CurrentVersion {
+  versionId: string | null;
+  restoredAt?: string; // ISO timestamp
+}
+
 interface Metadata {
-  document: string; // Original document name
-  versions: Version[]; // Array of versions
+  document: string; // Original document name (e.g. skripsi.docx)
+  currentVersion: CurrentVersion; // Track currently restored active version
+  versions: Version[]; // Array of stored versions
+}
+```
+
+#### timeline.ts
+
+```typescript
+interface TimelineEntry {
+  id: string;
+  filename: string;
+  createdAt: string;
+  note?: string; // Snapshot message
+  isCurrent: boolean; // True if it is the currently restored version (fallback to latest if currentVersion is empty)
+  isLatest: boolean; // True if it is the newest stored version
+  diffSummary?: {
+    added: number;
+    removed: number;
+    modified: number;
+  };
 }
 ```
 
@@ -133,7 +166,7 @@ interface VersionInfo {
 }
 ```
 
-### Utils (`src/utils/`)
+### Utilities (`src/utils/`)
 
 #### hash.ts
 
@@ -141,7 +174,16 @@ File hashing utility.
 
 **Functions:**
 
-- `generateFileHash(filePath: string): string` - Generate SHA256 hash of file
+- `generateFileHash(filePath: string): string` - Generate SHA256 hash of file content
+
+#### metadata-validator.ts
+
+Functions to validate, backup, and auto-recover `metadata.json`.
+
+**Functions:**
+
+- `validateMetadata(metadataPath: string): Promise<boolean>`
+- Extends `MetadataValidationError` class to include backup paths and recovery recommendations.
 
 ## Data Flow
 
@@ -152,11 +194,12 @@ save-version.ts (command)
     ↓
 version.service.saveVersion()
     ↓
-1. Generate hash using utils/hash
-2. Load metadata
-3. Compare with last version hash
-4. If different: copy file & update metadata
-5. If same: skip & notify user
+1. Validate metadata.json integrity (auto-recover if corrupt)
+2. Generate SHA256 hash using utils/hash
+3. Compare with last stored version hash to check for duplicates
+4. If different: copy file to versions/ & update metadata with optional note
+5. Reset currentVersion to point to this new latest version
+6. Save metadata.json
 ```
 
 ### Restore Version Flow
@@ -166,10 +209,34 @@ restore-version.ts (command)
     ↓
 version.service.restoreVersion()
     ↓
-1. Load metadata
-2. Find version by ID
-3. Create backup of current file
-4. Copy version file to document path
+1. Validate metadata.json integrity (auto-recover if corrupt)
+2. Find target version by ID
+3. Create backup of current document (skripsi.docx.backup)
+4. Copy target version file over current document
+5. Update currentVersion fields (versionId, restoredAt)
+6. Save metadata.json
+```
+
+### History Timeline Flow
+
+```
+history.ts (command)
+    ↓
+timeline.service.getTimeline()
+    ↓
+1. Validate metadata.json integrity
+2. Load all version entries sorted descending (newest first)
+3. Check currentVersion in metadata:
+   - If currentVersion.versionId exists, that version gets isCurrent = true
+   - If currentVersion.versionId is null/empty, fallback to latest version gets isCurrent = true
+4. For each version entry:
+   - Retrieve predecessor version (older version in metadata order)
+   - Read paragraphs of both versions
+   - Run compareParagraphs to calculate diff counts (added, modified, removed)
+5. Format and display timeline CLI with indicators:
+   - [CURRENT] for active version
+   - [LATEST] for newest version
+   - "+A, -R, ~M" diff summary
 ```
 
 ### Compare Flow
@@ -181,7 +248,7 @@ docx.service.readDocx() × 2
     ↓
 compare.service.compareWords()
     ↓
-Display diff output
+Display word-by-word diff output
 ```
 
 ### Compare Versions Flow
@@ -192,10 +259,10 @@ compare-versions.ts (command)
 compare.service.compareVersions()
     ↓
 1. Load metadata (via version.service)
-2. Find version files
+2. Find version files in .wordhistory/versions/
 3. Extract paragraphs (via docx.service)
 4. Perform comparison (compareParagraphs)
-5. Build structured result
+5. Build structured result (added, modified, removed counts)
 6. Return VersionComparisonResult
 ```
 
@@ -204,29 +271,14 @@ compare.service.compareVersions()
 ```
 docs/
 ├── skripsi.docx                    # Working document
-├── skripsi.docx.backup            # Backup before restore
+├── skripsi.docx.backup            # Backup of working document created on restore
 └── .wordhistory/
-    ├── metadata.json              # Version metadata
+    ├── metadata.json              # Version database metadata
+    ├── backup/                    # Auto-recovery backups of corrupted metadata.json
     └── versions/
-        ├── 20260608_204510.docx   # Version snapshots
+        ├── 20260608_204510.docx   # Version snapshots named by versionId
         ├── 20260608_213543.docx
         └── ...
-```
-
-### metadata.json Structure
-
-```json
-{
-  "document": "skripsi.docx",
-  "versions": [
-    {
-      "id": "20260608_213543",
-      "filename": "20260608_213543.docx",
-      "hash": "86da60e7aa6deee7ded7114a3de237b0196d6d9aacd6ed64f49f69cb7bfc547a",
-      "createdAt": "2026-06-08T14:35:43.692Z"
-    }
-  ]
-}
 ```
 
 ## NPM Scripts
@@ -235,6 +287,7 @@ docs/
 {
   "save": "tsx src/commands/save-version.ts",
   "restore": "tsx src/commands/restore-version.ts",
+  "history": "tsx src/commands/history.ts",
   "read": "tsx src/commands/read-docx.ts",
   "compare": "tsx src/commands/compare.ts",
   "compare-paragraphs": "tsx src/commands/compare-paragraphs.ts",
@@ -246,35 +299,24 @@ docs/
 
 ## Dependencies
 
-- **mammoth** - DOCX parsing and text extraction
-- **diff** - Text and array diffing
-- **dayjs** - Date formatting for version IDs
+- **mammoth** - DOCX parsing and text/paragraph extraction
+- **diff** - Text and array diffing (word-level and paragraph-level)
+- **dayjs** - Date formatting for version IDs and metadata timestamps
 - **crypto** (Node.js built-in) - SHA256 hashing
 
 ## Key Design Decisions
 
-1. **Hash-based Change Detection**: Uses SHA256 to detect actual content changes, preventing duplicate versions
-2. **Immutable Version History**: Versions are never modified, only added
-3. **Automatic Backup**: Creates backup before restore to prevent data loss
-4. **Timestamp-based IDs**: Version IDs use `YYYYMMDD_HHmmss` format for clarity and sorting
-5. **Separation of Concerns**: Commands only handle I/O, services contain all business logic
-6. **Type Safety**: TypeScript interfaces ensure data structure consistency
+1. **Hash-based Change Detection**: Uses SHA256 of document content to prevent storing duplicate version files.
+2. **Immutable Version Storage**: Old snapshot files are never overwritten or changed.
+3. **Fail-safe Restore**: Creates a working copy backup (`skripsi.docx.backup`) before overwriting it.
+4. **Current Version Fallback**: If the metadata `currentVersion` is empty (e.g. after fresh save/clone), the latest saved version is treated as the active current version.
+5. **Auto-Recovery Metadata Validation**: If `metadata.json` becomes corrupted, the system automatically backs it up and reconstructs a new metadata file using files present in the `versions/` folder.
 
 ## Testing Verification
 
-All existing features verified working:
+All features verified working. Results of manual test scenarios for diff summaries:
 
-- ✅ Save version with hash-based duplicate detection
-- ✅ Restore version with backup creation
-- ✅ Read DOCX content
-- ✅ Compare documents (word and paragraph level)
-- ✅ Compare versions by versionId
-- ✅ Explore document structure
-
-## Future Considerations
-
-- Unit tests for services
-- CLI argument validation
-- Version notes/descriptions
-- Version pruning/cleanup utilities
-- Diff visualization improvements
+- **Pure Addition**: Adding a single paragraph results in exactly `+1` added paragraph.
+- **Pure Deletion**: Deleting a single paragraph results in exactly `-1` removed paragraph.
+- **Pure Modification**: Modifying a paragraph's content results in exactly `~1` modified paragraph.
+- **Paragraph Split**: Splitting one paragraph into two paragraphs results in `~1` modified paragraph (the first part) and `+1` added paragraph (the second part).

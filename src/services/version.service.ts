@@ -3,8 +3,15 @@ import path from "path";
 import dayjs from "dayjs";
 
 import { generateFileHash } from "../utils/hash.js";
+import {
+  validateMetadata,
+  backupCorruptedMetadata,
+  MetadataValidationError,
+} from "../utils/metadata-validator.js";
 import { Metadata } from "../types/metadata.js";
 import { Version } from "../types/version.js";
+import { getParagraphs } from "./docx.service.js";
+import { compareParagraphs } from "./compare.service.js";
 
 function getHistoryPaths(documentPath: string) {
   const documentDir = path.dirname(documentPath);
@@ -25,14 +32,56 @@ function getHistoryPaths(documentPath: string) {
 export function loadMetadata(documentPath: string): Metadata {
   const { metadataPath, documentName } = getHistoryPaths(documentPath);
 
-  if (fs.existsSync(metadataPath)) {
-    return JSON.parse(fs.readFileSync(metadataPath, "utf8"));
+  // Return default if metadata doesn't exist
+  if (!fs.existsSync(metadataPath)) {
+    return {
+      document: documentName,
+      currentVersion: {
+        versionId: null,
+      },
+      versions: [],
+    };
   }
 
-  return {
-    document: documentName,
-    versions: [],
-  };
+  let rawContent: string;
+  let parsedData: any;
+
+  // Step 1: Read file
+  try {
+    rawContent = fs.readFileSync(metadataPath, "utf8");
+  } catch (error: any) {
+    throw new Error(`Failed to read metadata file: ${error.message}`);
+  }
+
+  // Step 2: Parse JSON
+  try {
+    parsedData = JSON.parse(rawContent);
+  } catch (error: any) {
+    // Backup corrupted file
+    const backupPath = backupCorruptedMetadata(metadataPath);
+
+    throw new MetadataValidationError(
+      "File metadata rusak (format JSON tidak valid)",
+      "Restore dari backup, hapus file metadata.json, atau perbaiki manual",
+      metadataPath,
+      backupPath || undefined,
+    );
+  }
+
+  // Step 3: Validate structure
+  try {
+    return validateMetadata(parsedData, metadataPath);
+  } catch (error: any) {
+    if (error instanceof MetadataValidationError) {
+      // Backup corrupted file if not already backed up
+      if (!error.backupPath) {
+        const backupPath = backupCorruptedMetadata(metadataPath);
+        error.backupPath = backupPath || undefined;
+      }
+      throw error;
+    }
+    throw error;
+  }
 }
 
 export function saveMetadata(documentPath: string, metadata: Metadata): void {
@@ -42,6 +91,7 @@ export function saveMetadata(documentPath: string, metadata: Metadata): void {
 
 export async function saveVersion(
   documentPath: string,
+  note?: string,
 ): Promise<string | null> {
   // cek file ada atau tidak
   if (!fs.existsSync(documentPath)) {
@@ -75,14 +125,64 @@ export async function saveVersion(
   fs.copyFileSync(documentPath, destinationPath);
 
   // tambah versi baru
+  let diffSummary:
+    | { added: number; modified: number; removed: number }
+    | undefined;
+
+  if (lastVersion) {
+    try {
+      const lastVersionPath = path.join(versionsDir, lastVersion.filename);
+      const oldParas = await getParagraphs(lastVersionPath);
+      const newParas = await getParagraphs(documentPath);
+      const changes = compareParagraphs(oldParas, newParas);
+
+      let added = 0;
+      let modified = 0;
+      let removed = 0;
+
+      let i = 0;
+      while (i < changes.length) {
+        if (changes[i].type === "unchanged") {
+          i++;
+        } else {
+          let R = 0;
+          while (i < changes.length && changes[i].type === "removed") {
+            R++;
+            i++;
+          }
+          let A = 0;
+          while (i < changes.length && changes[i].type === "added") {
+            A++;
+            i++;
+          }
+          const M = Math.min(R, A);
+          modified += M;
+          removed += R - M;
+          added += A - M;
+        }
+      }
+
+      diffSummary = { added, modified, removed };
+    } catch (err: any) {
+      console.warn("⚠️ Gagal membuat diffSummary:", err.message);
+    }
+  }
+
   const newVersion: Version = {
     id: versionId,
     filename: versionFileName,
     hash: currentHash,
     createdAt: new Date().toISOString(),
+    ...(note ? { note } : {}),
+    ...(diffSummary ? { diffSummary } : {}),
   };
 
   metadata.versions.push(newVersion);
+
+  // Reset current version to latest (null)
+  metadata.currentVersion = {
+    versionId: null,
+  };
 
   // simpan metadata
   saveMetadata(documentPath, metadata);
@@ -119,6 +219,14 @@ export function restoreVersion(documentPath: string, versionId: string): void {
 
   // restore versi
   fs.copyFileSync(versionPath, documentPath);
+
+  // Update current version tracking
+  metadata.currentVersion = {
+    versionId: versionId,
+    restoredAt: new Date().toISOString(),
+  };
+
+  saveMetadata(documentPath, metadata);
 
   console.log("✅ Version restored");
   console.log(`Versi: ${versionId}`);

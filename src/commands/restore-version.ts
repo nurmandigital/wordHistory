@@ -1,18 +1,58 @@
 import { restoreVersion, loadMetadata } from "../services/version.service.js";
+import { MetadataValidationError } from "../utils/metadata-validator.js";
 
 const documentPath = "docs/skripsi.docx";
 
 // ambil versionId dari command line argument
 const versionId = process.argv[2];
 
-if (!versionId) {
-  const metadata = loadMetadata(documentPath);
-  console.log("Available versions:");
-  metadata.versions.forEach((v) => {
-    console.log(`- ${v.id} (${new Date(v.createdAt).toLocaleString()})`);
-  });
-  console.log("\nUsage: npm run restore <versionId>");
+try {
+  if (!versionId) {
+    const metadata = loadMetadata(documentPath);
+    const currentVersionId = metadata.currentVersion.versionId;
+    const latestVersion =
+      metadata.versions[metadata.versions.length - 1]?.id || null;
+
+    console.log("Available versions:");
+    metadata.versions.forEach((v) => {
+      let indicator = "";
+
+      // Mark current version
+      if (currentVersionId === v.id) {
+        const restoredAt = metadata.currentVersion.restoredAt
+          ? ` (restored ${new Date(metadata.currentVersion.restoredAt).toLocaleString()})`
+          : "";
+        indicator = ` ← CURRENT${restoredAt}`;
+      }
+      // Mark latest version
+      else if (v.id === latestVersion && currentVersionId === null) {
+        indicator = " ← CURRENT (latest)";
+      } else if (v.id === latestVersion) {
+        indicator = " [LATEST]";
+      }
+
+      console.log(
+        `- ${v.id} (${new Date(v.createdAt).toLocaleString()})${indicator}`,
+      );
+    });
+    console.log("\nUsage: npm run restore <versionId>");
+    process.exit(1);
+  }
+
+  restoreVersion(documentPath, versionId);
+} catch (error: any) {
+  if (error instanceof MetadataValidationError) {
+    console.error(`\n❌ ${error.message}`);
+    console.error(`\nLokasi: ${error.metadataPath}`);
+
+    if (error.backupPath) {
+      console.error(`\nBackup dibuat: ${error.backupPath}`);
+    }
+
+    console.error(`\nRecovery: ${error.recoveryHint}\n`);
+    process.exit(1);
+  }
+
+  console.error(`\n❌ Error: ${error.message}\n`);
   process.exit(1);
 }
-
-restoreVersion(documentPath, versionId);

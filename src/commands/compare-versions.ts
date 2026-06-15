@@ -1,4 +1,5 @@
 import { compareVersions } from "../services/compare.service.js";
+import { MetadataValidationError } from "../utils/metadata-validator.js";
 
 const documentPath = "docs/skripsi.docx";
 const versionId1 = process.argv[2];
@@ -54,6 +55,18 @@ compareVersions(documentPath, versionId1, versionId2)
     );
   })
   .catch((error) => {
-    console.error("❌ Error:", error.message);
+    if (error instanceof MetadataValidationError) {
+      console.error(`\n❌ ${error.message}`);
+      console.error(`\nLokasi: ${error.metadataPath}`);
+
+      if (error.backupPath) {
+        console.error(`\nBackup dibuat: ${error.backupPath}`);
+      }
+
+      console.error(`\nRecovery: ${error.recoveryHint}\n`);
+      process.exit(1);
+    }
+
+    console.error(`\n❌ Error: ${error.message}\n`);
     process.exit(1);
   });

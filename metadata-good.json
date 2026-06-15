@@ -1,0 +1,23 @@
+{
+  "document": "skripsi.docx",
+  "versions": [
+    {
+      "id": "20260608_223720",
+      "filename": "20260608_223720.docx",
+      "hash": "87c372c6c1f2dc642fccaf9c8be08af8fce8c148c53516fa08b9ebb2726b66f8",
+      "createdAt": "2026-06-08T15:37:20.799Z"
+    },
+    {
+      "id": "20260608_224119",
+      "filename": "20260608_224119.docx",
+      "hash": "af89a630d9243b7a642652d31fb04d46f679d84a3f242f41a20a03c1bb3ff916",
+      "createdAt": "2026-06-08T15:41:19.110Z"
+    },
+    {
+      "id": "20260608_224722",
+      "filename": "20260608_224722.docx",
+      "hash": "87c372c6c1f2dc642fccaf9c8be08af8fce8c148c53516fa08b9ebb2726b66f8",
+      "createdAt": "2026-06-08T15:47:22.974Z"
+    }
+  ]
+}

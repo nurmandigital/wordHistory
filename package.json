@@ -7,6 +7,7 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "save": "tsx src/commands/save-version.ts",
     "restore": "tsx src/commands/restore-version.ts",
+    "history": "tsx src/commands/history.ts",
     "read": "tsx src/commands/read-docx.ts",
     "compare": "tsx src/commands/compare.ts",
     "compare-paragraphs": "tsx src/commands/compare-paragraphs.ts",
