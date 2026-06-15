@@ -44,13 +44,6 @@ function validateVersionStructure(v: any): string[] {
 }
 
 export function validateMetadata(data: any, metadataPath: string): Metadata {
-  // Auto-migrate: add currentVersion if missing (backward compatibility)
-  if (!data.currentVersion) {
-    data.currentVersion = {
-      versionId: null,
-    };
-  }
-
   // Empty or null data
   if (data === "" || data === null || data === undefined) {
     throw new MetadataValidationError(
@@ -67,6 +60,13 @@ export function validateMetadata(data: any, metadataPath: string): Metadata {
       "Hapus file metadata.json dan jalankan 'npm run save'",
       metadataPath,
     );
+  }
+
+  // Auto-migrate: add currentVersion if missing (backward compatibility)
+  if (!data.currentVersion) {
+    data.currentVersion = {
+      versionId: null,
+    };
   }
 
   // Missing or invalid document field
