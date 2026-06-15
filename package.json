@@ -9,11 +9,8 @@
     "restore": "tsx src/commands/restore-version.ts",
     "history": "tsx src/commands/history.ts",
     "read": "tsx src/commands/read-docx.ts",
-    "compare": "tsx src/commands/compare.ts",
-    "compare-paragraphs": "tsx src/commands/compare-paragraphs.ts",
     "compare-versions": "tsx src/commands/compare-versions.ts",
-    "explore": "tsx src/commands/explore-docx.ts",
-    "explore-both": "tsx src/commands/explore-both.ts"
+    "explore": "tsx src/commands/explore-docx.ts"
   },
   "keywords": [],
   "author": "",
