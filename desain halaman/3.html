@@ -1,0 +1,571 @@
+<!doctype html>
+
+<html class="dark" lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Halaman Diff Viewer (Mode Perbandingan)</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@500&amp;family=Inter:wght@400;500;600;700&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "on-secondary-container": "#003118",
+              "on-tertiary-container": "#fff7f6",
+              "on-secondary-fixed-variant": "#00522c",
+              "tertiary-fixed": "#ffdad8",
+              "surface-variant": "#2f3542",
+              "inverse-surface": "#dde2f3",
+              "surface-container": "#1a202c",
+              "surface-container-low": "#161c27",
+              "inverse-primary": "#4552c3",
+              "outline-variant": "#454653",
+              "secondary-fixed": "#88f9b0",
+              "inverse-on-surface": "#2a303d",
+              outline: "#908f9f",
+              tertiary: "#ffb3b0",
+              "surface-container-high": "#242a36",
+              background: "#0d131f",
+              "tertiary-fixed-dim": "#ffb3b0",
+              "on-error-container": "#ffdad6",
+              "on-primary-fixed": "#000965",
+              error: "#ffb4ab",
+              "on-background": "#dde2f3",
+              "on-primary-fixed-variant": "#2b38aa",
+              "surface-container-highest": "#2f3542",
+              "on-tertiary-fixed": "#410006",
+              surface: "#0d131f",
+              "primary-fixed-dim": "#bdc2ff",
+              "on-tertiary": "#68000f",
+              "surface-tint": "#bdc2ff",
+              "on-tertiary-fixed-variant": "#8c1620",
+              secondary: "#6bdc96",
+              "secondary-fixed-dim": "#6bdc96",
+              "on-surface": "#dde2f3",
+              "error-container": "#93000a",
+              "on-secondary": "#00391d",
+              "on-primary": "#0b1b94",
+              "surface-bright": "#333946",
+              "tertiary-container": "#c84446",
+              "primary-container": "#5a67d8",
+              "secondary-container": "#2ca464",
+              "on-primary-container": "#faf7ff",
+              "on-error": "#690005",
+              primary: "#bdc2ff",
+              "surface-dim": "#0d131f",
+              "on-surface-variant": "#c6c5d5",
+              "on-secondary-fixed": "#00210f",
+              "surface-container-lowest": "#080e1a",
+              "primary-fixed": "#dfe0ff",
+              // Custom diff colors per guidance
+              "diff-add-bg": "rgba(72, 187, 120, 0.2)",
+              "diff-add-text": "#48BB78",
+              "diff-del-bg": "rgba(245, 101, 101, 0.2)",
+              "diff-del-text": "#F56565",
+            },
+            borderRadius: {
+              DEFAULT: "0.125rem",
+              lg: "0.25rem",
+              xl: "0.5rem",
+              full: "0.75rem",
+            },
+            spacing: {
+              xs: "4px",
+              "container-max": "1200px",
+              xl: "48px",
+              lg: "24px",
+              sm: "8px",
+              base: "4px",
+              md: "16px",
+              sidebar: "320px",
+            },
+            fontFamily: {
+              "headline-md": ["Inter"],
+              "title-sm": ["Inter"],
+              "display-lg": ["Inter"],
+              "body-sm": ["Inter"],
+              "code-label": ["Geist"],
+              "meta-xs": ["Inter"],
+              "body-md": ["Inter"],
+            },
+            fontSize: {
+              "headline-md": [
+                "24px",
+                {
+                  lineHeight: "1.3",
+                  letterSpacing: "-0.01em",
+                  fontWeight: "600",
+                },
+              ],
+              "title-sm": ["18px", { lineHeight: "1.4", fontWeight: "600" }],
+              "display-lg": [
+                "32px",
+                {
+                  lineHeight: "1.2",
+                  letterSpacing: "-0.02em",
+                  fontWeight: "700",
+                },
+              ],
+              "body-sm": ["14px", { lineHeight: "1.5", fontWeight: "400" }],
+              "code-label": [
+                "13px",
+                { lineHeight: "1", letterSpacing: "0.02em", fontWeight: "500" },
+              ],
+              "meta-xs": ["12px", { lineHeight: "1.4", fontWeight: "500" }],
+              "body-md": ["16px", { lineHeight: "1.6", fontWeight: "400" }],
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      .material-symbols-outlined {
+        font-variation-settings:
+          "FILL" 0,
+          "wght" 400,
+          "GRAD" 0,
+          "opsz" 24;
+      }
+      .material-symbols-outlined.fill {
+        font-variation-settings:
+          "FILL" 1,
+          "wght" 400,
+          "GRAD" 0,
+          "opsz" 24;
+      }
+      /* Diff Styles */
+      .diff-added {
+        background-color: theme("colors.diff-add-bg");
+        color: theme("colors.diff-add-text");
+        text-decoration: none;
+        padding: 0 2px;
+        border-radius: 2px;
+      }
+      .diff-removed {
+        background-color: theme("colors.diff-del-bg");
+        color: theme("colors.diff-del-text");
+        text-decoration: line-through;
+        padding: 0 2px;
+        border-radius: 2px;
+      }
+    </style>
+  </head>
+  <body
+    class="bg-background text-on-background h-screen flex flex-col font-body-md text-body-md overflow-hidden"
+  >
+    <!-- TopAppBar -->
+    <header
+      class="bg-background dark:bg-background docked full-width top-0 border-b border-outline-variant transition-all duration-200 ease-in-out flex justify-between items-center h-16 px-lg w-full z-10 shrink-0"
+    >
+      <div class="flex items-center gap-md">
+        <span
+          class="font-headline-md text-headline-md font-bold text-primary dark:text-primary"
+          >wordHistory</span
+        >
+        <div class="h-6 w-px bg-outline-variant mx-sm"></div>
+        <nav class="hidden md:flex gap-lg">
+          <a
+            class="text-primary dark:text-primary border-b-2 border-primary pb-1 font-title-sm text-title-sm"
+            href="#"
+            >Compare</a
+          >
+          <a
+            class="text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface font-title-sm text-title-sm"
+            href="#"
+            >History</a
+          >
+          <a
+            class="text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface font-title-sm text-title-sm"
+            href="#"
+            >Collaborators</a
+          >
+        </nav>
+      </div>
+      <div class="flex items-center gap-md">
+        <button
+          aria-label="Share"
+          class="text-on-surface-variant hover:text-on-surface p-sm rounded hover:bg-surface-variant transition-colors"
+        >
+          <span class="material-symbols-outlined" data-icon="share">share</span>
+        </button>
+        <button
+          aria-label="More options"
+          class="text-on-surface-variant hover:text-on-surface p-sm rounded hover:bg-surface-variant transition-colors"
+        >
+          <span class="material-symbols-outlined" data-icon="more_vert"
+            >more_vert</span
+          >
+        </button>
+        <button
+          class="bg-transparent border border-outline-variant text-on-surface px-md py-sm rounded font-body-sm text-body-sm hover:bg-surface-variant transition-colors"
+        >
+          Export
+        </button>
+        <button
+          class="bg-primary-container text-on-primary-container px-md py-sm rounded font-body-sm text-body-sm hover:opacity-90 transition-opacity"
+        >
+          Publish
+        </button>
+        <div
+          class="w-8 h-8 rounded-full bg-surface-variant overflow-hidden border border-outline-variant ml-sm"
+        >
+          <img
+            alt="User Avatar"
+            class="w-full h-full object-cover"
+            data-alt="A close-up portrait of a professional individual in a minimalist, well-lit modern office space. Soft, high-key lighting enhances a developer-modern aesthetic, complementing dark-mode UI designs. The mood is calm, reliable, and precise, matching a structured digital identity."
+            src="https://lh3.googleusercontent.com/aida-public/AB6AXuDbmgnEDS_rmS0moNQch0G1r68JZ12DihaGA9_kEx0m7dUcb45IDV5Ut1KrRnWtD0iNnZmK6jI5Ew4NO9dYKYbfWdp7gbqZG_8W6fGLlK83SCw9p4E-JkxybAvWObDHPpzPMqnACm738-CyyqUgFN9QRFTysVOSky-jozLj-YQuONFhiIRaDLFRhMVI26B9EqCBoZ8V9iQjjs-fthb6i4kLikogGaZqjAv7fzHJfXIGEwK9zmxBx1wsmUJig0mjFeEg6sXO6hjc0w"
+          />
+        </div>
+      </div>
+    </header>
+    <!-- Main Layout Container -->
+    <div class="flex flex-1 overflow-hidden">
+      <!-- SideNavBar (Timeline & History context) -->
+      <aside
+        class="bg-surface-container dark:bg-surface-container font-body-md text-body-md w-[320px] h-full border-r border-outline-variant dark:border-outline-variant flex flex-col py-lg px-md shrink-0 overflow-y-auto"
+      >
+        <div class="mb-xl">
+          <h2 class="font-title-sm text-title-sm text-on-surface mb-xs">
+            Marketing_Draft_v2.docx
+          </h2>
+          <p class="font-meta-xs text-meta-xs text-on-surface-variant">
+            Document History Timeline
+          </p>
+        </div>
+        <!-- Timeline -->
+        <div class="flex-1 relative">
+          <!-- Vertical Line -->
+          <div
+            class="absolute left-[11px] top-2 bottom-0 w-[2px] bg-outline-variant z-0"
+          ></div>
+          <ul class="space-y-lg relative z-10">
+            <!-- Active Node (V5) -->
+            <li class="flex items-start gap-md group cursor-pointer">
+              <div
+                class="mt-1 shrink-0 w-6 h-6 rounded-full bg-primary-container border-4 border-surface-container flex items-center justify-center z-10"
+              >
+                <div class="w-2 h-2 rounded-full bg-on-primary-container"></div>
+              </div>
+              <div
+                class="flex-1 bg-surface-variant rounded-lg p-md border border-primary group-hover:bg-surface-bright transition-colors"
+              >
+                <div class="flex justify-between items-start mb-xs">
+                  <span class="font-code-label text-code-label text-primary"
+                    >Versi 5 (Terbaru)</span
+                  >
+                  <span
+                    class="font-meta-xs text-meta-xs text-on-surface-variant"
+                    >Today, 14:30</span
+                  >
+                </div>
+                <p class="font-body-sm text-body-sm text-on-surface">
+                  Updated tone for Q3 launch.
+                </p>
+                <div class="mt-sm flex gap-xs">
+                  <span
+                    class="px-sm py-xs rounded border border-outline-variant font-meta-xs text-meta-xs text-on-surface-variant"
+                    >Alex R.</span
+                  >
+                </div>
+              </div>
+            </li>
+            <!-- Historical Node (V4) -->
+            <li class="flex items-start gap-md group cursor-pointer">
+              <div
+                class="mt-1 shrink-0 w-6 h-6 rounded-full bg-outline-variant border-4 border-surface-container z-10 group-hover:bg-primary transition-colors"
+              ></div>
+              <div
+                class="flex-1 p-xs rounded hover:bg-surface-variant transition-colors"
+              >
+                <div class="flex justify-between items-start">
+                  <span
+                    class="font-code-label text-code-label text-on-surface-variant"
+                    >Versi 4</span
+                  >
+                  <span class="font-meta-xs text-meta-xs text-outline"
+                    >Yesterday</span
+                  >
+                </div>
+                <p class="font-body-sm text-body-sm text-outline mt-xs">
+                  Fixed typos in sec 2.
+                </p>
+              </div>
+            </li>
+            <!-- Historical Node (V3) -->
+            <li class="flex items-start gap-md group cursor-pointer">
+              <div
+                class="mt-1 shrink-0 w-6 h-6 rounded-full bg-outline-variant border-4 border-surface-container z-10 group-hover:bg-primary transition-colors"
+              ></div>
+              <div
+                class="flex-1 p-xs rounded hover:bg-surface-variant transition-colors"
+              >
+                <div class="flex justify-between items-start">
+                  <span
+                    class="font-code-label text-code-label text-on-surface-variant"
+                    >Versi 3</span
+                  >
+                  <span class="font-meta-xs text-meta-xs text-outline"
+                    >Mon, 09:15</span
+                  >
+                </div>
+                <p class="font-body-sm text-body-sm text-outline mt-xs">
+                  Added partner logos.
+                </p>
+              </div>
+            </li>
+            <!-- Compared Node (V2) -->
+            <li class="flex items-start gap-md group cursor-pointer">
+              <div
+                class="mt-1 shrink-0 w-6 h-6 rounded-full bg-secondary-container border-4 border-surface-container flex items-center justify-center z-10"
+              >
+                <div
+                  class="w-2 h-2 rounded-full bg-on-secondary-container"
+                ></div>
+              </div>
+              <div
+                class="flex-1 bg-surface-variant rounded-lg p-md border border-secondary-container group-hover:bg-surface-bright transition-colors"
+              >
+                <div class="flex justify-between items-start mb-xs">
+                  <span class="font-code-label text-code-label text-secondary"
+                    >Versi 2</span
+                  >
+                  <span
+                    class="font-meta-xs text-meta-xs text-on-surface-variant"
+                    >Oct 12</span
+                  >
+                </div>
+                <p class="font-body-sm text-body-sm text-on-surface">
+                  Initial draft review.
+                </p>
+                <div class="mt-sm flex gap-xs">
+                  <span
+                    class="px-sm py-xs rounded border border-outline-variant font-meta-xs text-meta-xs text-on-surface-variant"
+                    >Sarah M.</span
+                  >
+                </div>
+              </div>
+            </li>
+          </ul>
+        </div>
+        <!-- Footer actions -->
+        <div
+          class="mt-xl pt-lg border-t border-outline-variant flex flex-col gap-sm"
+        >
+          <button
+            class="flex items-center gap-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-variant p-sm rounded transition-colors w-full text-left font-body-sm text-body-sm"
+          >
+            <span
+              class="material-symbols-outlined text-[20px]"
+              data-icon="settings"
+              >settings</span
+            >
+            Settings
+          </button>
+        </div>
+      </aside>
+      <!-- Main Stage: Diff Viewer -->
+      <main class="flex-1 flex flex-col min-w-0 bg-surface-container">
+        <!-- Diff Controls Header -->
+        <div
+          class="bg-[#2D3748] border-b border-[#4A5568] px-lg py-md flex items-center justify-between shrink-0"
+        >
+          <div class="flex items-center gap-md">
+            <span class="font-title-sm text-title-sm text-on-surface"
+              >Membandingkan:</span
+            >
+            <div class="relative inline-block text-left">
+              <button
+                aria-expanded="true"
+                aria-haspopup="true"
+                class="inline-flex justify-between items-center w-48 rounded bg-surface-container px-3 py-2 font-code-label text-code-label text-primary border border-primary hover:bg-surface-bright focus:outline-none focus:ring-1 focus:ring-primary"
+                id="menu-button"
+                type="button"
+              >
+                Versi 5 (Terbaru)
+                <span
+                  class="material-symbols-outlined text-[18px]"
+                  data-icon="arrow_drop_down"
+                  >arrow_drop_down</span
+                >
+              </button>
+            </div>
+            <span
+              class="font-body-md text-body-md text-on-surface-variant px-sm"
+              >vs</span
+            >
+            <div class="relative inline-block text-left">
+              <button
+                aria-expanded="true"
+                aria-haspopup="true"
+                class="inline-flex justify-between items-center w-48 rounded bg-surface-container px-3 py-2 font-code-label text-code-label text-secondary border border-secondary-container hover:bg-surface-bright focus:outline-none focus:ring-1 focus:ring-secondary-container"
+                id="menu-button-2"
+                type="button"
+              >
+                Versi 2
+                <span
+                  class="material-symbols-outlined text-[18px]"
+                  data-icon="arrow_drop_down"
+                  >arrow_drop_down</span
+                >
+              </button>
+            </div>
+          </div>
+          <div
+            class="flex items-center gap-sm bg-surface-container-high rounded p-xs border border-outline-variant"
+          >
+            <button
+              class="p-xs rounded bg-surface-variant text-on-surface shadow-sm"
+              title="Unified View"
+            >
+              <span
+                class="material-symbols-outlined text-[20px]"
+                data-icon="segment"
+                >segment</span
+              >
+            </button>
+            <button
+              class="p-xs rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-variant transition-colors"
+              title="Split View"
+            >
+              <span
+                class="material-symbols-outlined text-[20px]"
+                data-icon="vertical_split"
+                >vertical_split</span
+              >
+            </button>
+          </div>
+        </div>
+        <!-- Diff Content Area -->
+        <div class="flex-1 overflow-y-auto p-lg bg-[#1A202C]">
+          <div
+            class="max-w-container-max mx-auto bg-[#2D3748] rounded-xl border border-[#4A5568] p-xl shadow-lg"
+          >
+            <div
+              class="font-body-md text-body-md text-on-surface leading-relaxed space-y-md"
+            >
+              <h1
+                class="font-display-lg text-display-lg text-on-surface mb-lg pb-sm border-b border-outline-variant"
+              >
+                Q3 Marketing Strategy Overview
+              </h1>
+              <p>
+                This document outlines our approach for the upcoming quarter.
+                The primary objective is to increase brand awareness across key
+                demographics
+                <span class="diff-removed"
+                  >while reducing overall marketing spend by 10%</span
+                >
+                <span class="diff-added"
+                  >by reallocating 15% of the budget to targeted digital
+                  campaigns</span
+                >. We have identified three core pillars for this initiative.
+              </p>
+              <ul class="list-disc pl-xl space-y-sm mt-md">
+                <li>Enhance social media presence on emerging platforms.</li>
+                <li>
+                  <span class="diff-added"
+                    >Launch the 'Future Builder' ambassador program.</span
+                  >
+                </li>
+                <li>Optimize conversion funnels for the enterprise tier.</li>
+                <li>
+                  <span class="diff-removed"
+                    >Pause print media advertising temporarily.</span
+                  >
+                </li>
+              </ul>
+              <h2
+                class="font-title-sm text-title-sm text-on-surface mt-xl mb-sm"
+              >
+                Budget Allocation
+              </h2>
+              <p>
+                Following the revised strategy, we will distribute resources as
+                follows: 40% Digital Advertising,
+                <span class="diff-removed"
+                  >30% Event Sponsorships, 30% Content Creation</span
+                >
+                <span class="diff-added"
+                  >25% Event Sponsorships, 35% Content Creation</span
+                >. This shift reflects our commitment to long-term organic
+                growth.
+              </p>
+              <div
+                class="mt-xl p-md border border-[#4A5568] bg-surface-container-low rounded"
+              >
+                <span
+                  class="font-code-label text-code-label text-on-surface-variant block mb-sm"
+                  >Executive Summary Note</span
+                >
+                <p
+                  class="font-body-sm text-body-sm italic text-on-surface-variant"
+                >
+                  "The adjustments made in
+                  <span class="diff-added">Versi 5</span> align perfectly with
+                  the Board's directive from last week's all-hands meeting."
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Diff Status Footer -->
+        <div
+          class="bg-surface-container-high border-t border-outline-variant px-lg py-sm flex justify-between items-center shrink-0"
+        >
+          <div class="flex gap-md font-meta-xs text-meta-xs">
+            <span class="flex items-center gap-xs text-on-surface">
+              <span
+                class="w-3 h-3 rounded-full bg-diff-add-bg border border-diff-add-text inline-block"
+              ></span>
+              3 Additions
+            </span>
+            <span class="flex items-center gap-xs text-on-surface">
+              <span
+                class="w-3 h-3 rounded-full bg-diff-del-bg border border-diff-del-text inline-block"
+              ></span>
+              3 Deletions
+            </span>
+          </div>
+          <div class="flex gap-sm">
+            <button
+              class="p-xs text-on-surface-variant hover:text-on-surface hover:bg-surface-variant rounded transition-colors"
+              title="Previous Change"
+            >
+              <span
+                class="material-symbols-outlined text-[20px]"
+                data-icon="keyboard_arrow_up"
+                >keyboard_arrow_up</span
+              >
+            </button>
+            <button
+              class="p-xs text-on-surface-variant hover:text-on-surface hover:bg-surface-variant rounded transition-colors"
+              title="Next Change"
+            >
+              <span
+                class="material-symbols-outlined text-[20px]"
+                data-icon="keyboard_arrow_down"
+                >keyboard_arrow_down</span
+              >
+            </button>
+          </div>
+        </div>
+      </main>
+    </div>
+  </body>
+</html>

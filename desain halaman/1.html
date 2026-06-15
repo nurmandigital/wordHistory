@@ -1,0 +1,641 @@
+<!doctype html>
+
+<html class="dark" lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Workspace - wordHistory</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Geist:wght@500&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "on-secondary-container": "#003118",
+              "on-tertiary-container": "#fff7f6",
+              "on-secondary-fixed-variant": "#00522c",
+              "tertiary-fixed": "#ffdad8",
+              "surface-variant": "#2f3542",
+              "inverse-surface": "#dde2f3",
+              "surface-container": "#1a202c",
+              "surface-container-low": "#161c27",
+              "inverse-primary": "#4552c3",
+              "outline-variant": "#454653",
+              "secondary-fixed": "#88f9b0",
+              "inverse-on-surface": "#2a303d",
+              outline: "#908f9f",
+              tertiary: "#ffb3b0",
+              "surface-container-high": "#242a36",
+              background: "#0d131f",
+              "tertiary-fixed-dim": "#ffb3b0",
+              "on-error-container": "#ffdad6",
+              "on-primary-fixed": "#000965",
+              error: "#ffb4ab",
+              "on-background": "#dde2f3",
+              "on-primary-fixed-variant": "#2b38aa",
+              "surface-container-highest": "#2f3542",
+              "on-tertiary-fixed": "#410006",
+              surface: "#0d131f",
+              "primary-fixed-dim": "#bdc2ff",
+              "on-tertiary": "#68000f",
+              "surface-tint": "#bdc2ff",
+              "on-tertiary-fixed-variant": "#8c1620",
+              secondary: "#6bdc96",
+              "secondary-fixed-dim": "#6bdc96",
+              "on-surface": "#dde2f3",
+              "error-container": "#93000a",
+              "on-secondary": "#00391d",
+              "on-primary": "#0b1b94",
+              "surface-bright": "#333946",
+              "tertiary-container": "#c84446",
+              "primary-container": "#5a67d8",
+              "secondary-container": "#2ca464",
+              "on-primary-container": "#faf7ff",
+              "on-error": "#690005",
+              primary: "#bdc2ff",
+              "surface-dim": "#0d131f",
+              "on-surface-variant": "#c6c5d5",
+              "on-secondary-fixed": "#00210f",
+              "surface-container-lowest": "#080e1a",
+              "primary-fixed": "#dfe0ff",
+            },
+            borderRadius: {
+              DEFAULT: "0.125rem",
+              lg: "0.25rem",
+              xl: "0.5rem",
+              full: "0.75rem",
+            },
+            spacing: {
+              xs: "4px",
+              "container-max": "1200px",
+              xl: "48px",
+              lg: "24px",
+              sm: "8px",
+              base: "4px",
+              md: "16px",
+            },
+            fontFamily: {
+              "headline-md": ["Inter", "sans-serif"],
+              "title-sm": ["Inter", "sans-serif"],
+              "display-lg": ["Inter", "sans-serif"],
+              "body-sm": ["Inter", "sans-serif"],
+              "code-label": ["Geist", "monospace"],
+              "meta-xs": ["Inter", "sans-serif"],
+              "body-md": ["Inter", "sans-serif"],
+            },
+            fontSize: {
+              "headline-md": [
+                "24px",
+                {
+                  lineHeight: "1.3",
+                  letterSpacing: "-0.01em",
+                  fontWeight: "600",
+                },
+              ],
+              "title-sm": ["18px", { lineHeight: "1.4", fontWeight: "600" }],
+              "display-lg": [
+                "32px",
+                {
+                  lineHeight: "1.2",
+                  letterSpacing: "-0.02em",
+                  fontWeight: "700",
+                },
+              ],
+              "body-sm": ["14px", { lineHeight: "1.5", fontWeight: "400" }],
+              "code-label": [
+                "13px",
+                { lineHeight: "1", letterSpacing: "0.02em", fontWeight: "500" },
+              ],
+              "meta-xs": ["12px", { lineHeight: "1.4", fontWeight: "500" }],
+              "body-md": ["16px", { lineHeight: "1.6", fontWeight: "400" }],
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      .material-symbols-outlined {
+        font-variation-settings:
+          "FILL" 0,
+          "wght" 400,
+          "GRAD" 0,
+          "opsz" 24;
+      }
+      .material-symbols-outlined.fill {
+        font-variation-settings:
+          "FILL" 1,
+          "wght" 400,
+          "GRAD" 0,
+          "opsz" 24;
+      }
+
+      /* Custom Scrollbar for dark theme */
+      ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #1a202c;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #454653;
+        border-radius: 4px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #908f9f;
+      }
+    </style>
+  </head>
+  <body
+    class="bg-background text-on-background font-body-md min-h-screen flex flex-col overflow-hidden"
+  >
+    <!-- TopAppBar -->
+    <header
+      class="bg-background text-primary font-title-sm docked full-width top-0 border-b border-outline-variant flat no shadows transition-all duration-200 ease-in-out flex justify-between items-center h-16 px-lg w-full shrink-0"
+    >
+      <div class="flex items-center gap-lg">
+        <div
+          class="font-headline-md text-headline-md font-bold text-primary flex items-center gap-sm"
+        >
+          <span class="material-symbols-outlined text-[28px]">history_edu</span>
+          wordHistory
+        </div>
+        <nav class="hidden md:flex items-center gap-md ml-xl">
+          <!-- None are active as this is Workspace context, not the top level nav intent matches -->
+          <a
+            class="text-on-surface-variant hover:text-on-surface transition-colors py-1"
+            href="#"
+            >Compare</a
+          >
+          <a
+            class="text-on-surface-variant hover:text-on-surface transition-colors py-1"
+            href="#"
+            >History</a
+          >
+          <a
+            class="text-on-surface-variant hover:text-on-surface transition-colors py-1"
+            href="#"
+            >Collaborators</a
+          >
+        </nav>
+      </div>
+      <div class="flex items-center gap-md">
+        <button
+          class="bg-transparent border border-outline-variant text-on-surface px-md py-sm rounded hover:bg-surface-variant transition-colors flex items-center gap-xs"
+        >
+          Export
+        </button>
+        <button
+          class="bg-primary-container text-on-primary-container px-md py-sm rounded hover:opacity-90 transition-opacity flex items-center gap-xs border-none shadow-none"
+        >
+          Publish
+        </button>
+        <div
+          class="flex items-center gap-sm border-l border-outline-variant pl-md ml-sm"
+        >
+          <button
+            class="text-on-surface-variant hover:text-on-surface p-sm rounded-full transition-colors flex items-center justify-center"
+          >
+            <span class="material-symbols-outlined">share</span>
+          </button>
+          <button
+            class="text-on-surface-variant hover:text-on-surface p-sm rounded-full transition-colors flex items-center justify-center"
+          >
+            <span class="material-symbols-outlined">more_vert</span>
+          </button>
+          <div
+            class="w-8 h-8 rounded-full overflow-hidden bg-surface-variant ml-sm flex items-center justify-center border border-outline-variant"
+          >
+            <img
+              alt="User Avatar"
+              class="w-full h-full object-cover"
+              src="https://lh3.googleusercontent.com/aida-public/AB6AXuA63GlKlc3ge0oKTwfE2LHM4pB99q7-H-opICy1S89o1uwPgSDe8JZU3BzhDymKtxiN8LONFHtcBedT1JMQ9I7inLVa6wHGvMR6cxBwPoneMg1iyTkRObNqTXOtEMJjyvvBgQ75Raf21Abdlh9wn0lrJm-VeRLxr5zorvNqLE6xGbkWDS-PgN2f5rBxifhpG-IqwCfugNoZEeu_h41LMhPtyg7-w9XQiGkjGrE6HbiFekCO9mwstp0gBq5Z7vZi7AVWyG_bAkq5Jw"
+            />
+          </div>
+        </div>
+      </div>
+    </header>
+    <!-- Main Workspace Area -->
+    <main class="flex-1 flex overflow-hidden">
+      <!-- Left Sidebar: Active Documents -->
+      <aside
+        class="w-1/4 bg-surface-container border-r border-outline-variant flex flex-col h-full overflow-hidden shrink-0"
+      >
+        <div
+          class="p-md border-b border-outline-variant flex items-center justify-between"
+        >
+          <h2 class="font-title-sm text-title-sm text-on-surface">
+            Daftar Dokumen Aktif
+          </h2>
+          <button
+            class="text-on-surface-variant hover:text-primary transition-colors flex items-center justify-center"
+          >
+            <span class="material-symbols-outlined">add</span>
+          </button>
+        </div>
+        <div class="flex-1 overflow-y-auto p-sm flex flex-col gap-xs">
+          <!-- Search Input -->
+          <div class="relative mb-sm">
+            <span
+              class="material-symbols-outlined absolute left-sm top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]"
+              >search</span
+            >
+            <input
+              class="w-full bg-surface-variant border border-outline-variant rounded pl-[36px] pr-sm py-[6px] text-body-sm font-body-sm focus:border-primary-container focus:ring-1 focus:ring-primary-container transition-colors outline-none text-on-surface placeholder:text-on-surface-variant"
+              placeholder="Cari dokumen..."
+              type="text"
+            />
+          </div>
+          <!-- Document List -->
+          <!-- Active Document -->
+          <button
+            class="w-full text-left bg-surface border-l-2 border-primary-container rounded p-md flex items-start gap-md hover:bg-surface-variant transition-colors group"
+          >
+            <div class="mt-1 relative">
+              <span
+                class="material-symbols-outlined text-on-surface-variant group-hover:text-primary-container transition-colors"
+                >description</span
+              >
+              <div
+                class="absolute -top-1 -right-1 w-2.5 h-2.5 bg-[#48BB78] rounded-full border-2 border-surface"
+              ></div>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div
+                class="font-body-md text-body-md text-on-surface font-medium truncate"
+              >
+                Laporan_Q3_Final.docx
+              </div>
+              <div
+                class="font-meta-xs text-meta-xs text-on-surface-variant mt-0.5 truncate"
+              >
+                Terakhir diubah: Baru saja
+              </div>
+            </div>
+          </button>
+          <!-- Inactive Documents -->
+          <button
+            class="w-full text-left bg-transparent border-l-2 border-transparent rounded p-md flex items-start gap-md hover:bg-surface-variant transition-colors group"
+          >
+            <div class="mt-1">
+              <span class="material-symbols-outlined text-on-surface-variant"
+                >description</span
+              >
+            </div>
+            <div class="flex-1 min-w-0">
+              <div
+                class="font-body-md text-body-md text-on-surface-variant group-hover:text-on-surface transition-colors truncate"
+              >
+                Draft_Proposal_Vendor_A.docx
+              </div>
+              <div
+                class="font-meta-xs text-meta-xs text-on-surface-variant mt-0.5 truncate"
+              >
+                Terakhir diubah: 2 jam lalu
+              </div>
+            </div>
+          </button>
+          <button
+            class="w-full text-left bg-transparent border-l-2 border-transparent rounded p-md flex items-start gap-md hover:bg-surface-variant transition-colors group"
+          >
+            <div class="mt-1">
+              <span class="material-symbols-outlined text-on-surface-variant"
+                >edit_note</span
+              >
+            </div>
+            <div class="flex-1 min-w-0">
+              <div
+                class="font-body-md text-body-md text-on-surface-variant group-hover:text-on-surface transition-colors truncate"
+              >
+                Catatan_Meeting_Mingguan.txt
+              </div>
+              <div
+                class="font-meta-xs text-meta-xs text-on-surface-variant mt-0.5 truncate"
+              >
+                Terakhir diubah: Kemarin, 14:30
+              </div>
+            </div>
+          </button>
+        </div>
+      </aside>
+      <!-- Center Panel: Timeline -->
+      <section
+        class="w-[35%] bg-surface-container border-r border-outline-variant flex flex-col h-full overflow-hidden shrink-0"
+      >
+        <div
+          class="p-md border-b border-outline-variant flex items-center justify-between"
+        >
+          <h2
+            class="font-title-sm text-title-sm text-on-surface flex items-center gap-sm"
+          >
+            <span class="material-symbols-outlined text-on-surface-variant"
+              >schedule</span
+            >
+            Riwayat Waktu (Timeline)
+          </h2>
+          <div class="flex items-center gap-xs">
+            <button
+              class="text-on-surface-variant hover:text-on-surface p-xs rounded transition-colors"
+              title="Filter History"
+            >
+              <span class="material-symbols-outlined text-[20px]"
+                >filter_list</span
+              >
+            </button>
+          </div>
+        </div>
+        <div class="flex-1 overflow-y-auto p-lg">
+          <div
+            class="relative border-l-2 border-outline-variant ml-3 pl-lg pb-md flex flex-col gap-lg"
+          >
+            <!-- Current / Pending State (Top of timeline) -->
+            <div class="relative">
+              <!-- Timeline Dot -->
+              <div
+                class="absolute -left-[37px] top-4 w-4 h-4 rounded-full bg-primary-container border-[3px] border-surface-container z-10 flex items-center justify-center"
+              >
+                <div
+                  class="w-1.5 h-1.5 bg-on-primary-container rounded-full animate-pulse"
+                ></div>
+              </div>
+              <!-- Card -->
+              <div
+                class="bg-surface border border-primary-container/50 rounded-lg p-md shadow-sm relative overflow-hidden group"
+              >
+                <div
+                  class="absolute top-0 left-0 w-1 h-full bg-primary-container"
+                ></div>
+                <div class="flex justify-between items-start mb-sm">
+                  <div class="flex items-center gap-sm">
+                    <span
+                      class="bg-primary-container/20 text-primary-container font-code-label text-code-label px-2 py-0.5 rounded border border-primary-container/30"
+                      >PENDING</span
+                    >
+                    <span
+                      class="font-meta-xs text-meta-xs text-on-surface-variant"
+                      >Sekarang</span
+                    >
+                  </div>
+                </div>
+                <p
+                  class="font-body-md text-body-md text-on-surface italic opacity-80"
+                >
+                  Perubahan belum disimpan ke timeline...
+                </p>
+                <div class="mt-md flex gap-xs">
+                  <span
+                    class="inline-flex items-center gap-1 font-meta-xs text-meta-xs px-2 py-1 rounded bg-[#48BB78]/10 text-[#48BB78] border border-[#48BB78]/20"
+                  >
+                    <span class="material-symbols-outlined text-[14px]"
+                      >add</span
+                    >
+                    12
+                  </span>
+                  <span
+                    class="inline-flex items-center gap-1 font-meta-xs text-meta-xs px-2 py-1 rounded bg-[#F56565]/10 text-[#F56565] border border-[#F56565]/20"
+                  >
+                    <span class="material-symbols-outlined text-[14px]"
+                      >remove</span
+                    >
+                    4
+                  </span>
+                </div>
+              </div>
+            </div>
+            <!-- History Item 1 -->
+            <div class="relative">
+              <div
+                class="absolute -left-[37px] top-4 w-4 h-4 rounded-full bg-surface-variant border-[3px] border-surface-container z-10"
+              ></div>
+              <div
+                class="bg-surface border border-outline-variant rounded-lg p-md hover:border-outline transition-colors cursor-pointer group"
+              >
+                <div class="flex justify-between items-start mb-sm">
+                  <div class="flex items-center gap-sm">
+                    <span
+                      class="bg-surface-variant text-on-surface-variant font-code-label text-code-label px-2 py-0.5 rounded border border-outline-variant"
+                      >v2.4</span
+                    >
+                    <span
+                      class="font-meta-xs text-meta-xs text-on-surface-variant"
+                      >10:45 AM</span
+                    >
+                  </div>
+                  <div class="flex -space-x-2">
+                    <img
+                      alt="Editor"
+                      class="w-6 h-6 rounded-full border-2 border-surface z-10"
+                      src="https://lh3.googleusercontent.com/aida-public/AB6AXuBmCN-4Nec9SOPIiF2qCveOFgAV6e2PiDy9E0w9w4SwrI08Rxe0avx9gBGbM3_RmVdZVfmP4fwUIqIWI1Gcy_zb8Rsv2saRcE27PpbSBervqB-O2ZzKQ-mKen2B6wwICfhHLRtS0v9idlgbeZcGX0p0aqoBZ7E0yqtU0v-yNmVIy2hrdPjVL0s4G-nve2PnvbR1GXouFVYZQxx7UwqGLKDaII0iX5-mZmRo9alKGQZrrITFi-prClG2sQDLgk9YDNYGoAFSSz9pRg"
+                    />
+                  </div>
+                </div>
+                <h3
+                  class="font-title-sm text-title-sm text-on-surface mb-xs group-hover:text-primary transition-colors"
+                >
+                  Revisi bab pendahuluan dan latar belakang
+                </h3>
+                <div class="mt-md flex gap-xs">
+                  <span
+                    class="inline-flex items-center gap-1 font-meta-xs text-meta-xs px-2 py-1 rounded bg-surface-variant text-on-surface-variant border border-outline-variant"
+                  >
+                    <span class="material-symbols-outlined text-[14px]"
+                      >sell</span
+                    >
+                    Draft
+                  </span>
+                </div>
+              </div>
+            </div>
+            <!-- History Item 2 -->
+            <div class="relative">
+              <div
+                class="absolute -left-[37px] top-4 w-4 h-4 rounded-full bg-surface-variant border-[3px] border-surface-container z-10"
+              ></div>
+              <div
+                class="bg-surface border border-outline-variant rounded-lg p-md hover:border-outline transition-colors cursor-pointer group"
+              >
+                <div class="flex justify-between items-start mb-sm">
+                  <div class="flex items-center gap-sm">
+                    <span
+                      class="bg-surface-variant text-on-surface-variant font-code-label text-code-label px-2 py-0.5 rounded border border-outline-variant"
+                      >v2.3</span
+                    >
+                    <span
+                      class="font-meta-xs text-meta-xs text-on-surface-variant"
+                      >Kemarin, 16:20</span
+                    >
+                  </div>
+                  <div class="flex -space-x-2">
+                    <img
+                      alt="Editor"
+                      class="w-6 h-6 rounded-full border-2 border-surface z-10"
+                      src="https://lh3.googleusercontent.com/aida-public/AB6AXuBVvkCu2NsC9W7uH_UUcefaf4V-4tXzTyMTRIWlAkhiXa4P052UG1WttC6FqofyT6tEZ3nLTC2sUQzeq_TKG-q-M-ZoXuOq6B28e2vPtHMBKMGElXLgE-K3yAAMyUH2i9B_rF93JoyKGpTRyMqvETzaoc7TR_OtkhpBfFSFC0hwmSyiVvKMlMJXwmftTkHC_OxP4uXU4rTUXPDscQP-CufHGGRajKlmAXNZbD93dnqUvRLrizHxoI-urOSLwnZYwG5z9_Rbqelrcw"
+                    />
+                    <div
+                      class="w-6 h-6 rounded-full border-2 border-surface bg-primary-container text-on-primary-container flex items-center justify-center font-meta-xs text-[10px] z-0"
+                    >
+                      +1
+                    </div>
+                  </div>
+                </div>
+                <h3
+                  class="font-title-sm text-title-sm text-on-surface mb-xs group-hover:text-primary transition-colors"
+                >
+                  Memperbarui tabel proyeksi finansial
+                </h3>
+                <div class="mt-md flex gap-xs">
+                  <span
+                    class="inline-flex items-center gap-1 font-meta-xs text-meta-xs px-2 py-1 rounded bg-[#48BB78]/10 text-[#48BB78] border border-[#48BB78]/20"
+                  >
+                    <span class="material-symbols-outlined text-[14px]"
+                      >add</span
+                    >
+                    45
+                  </span>
+                  <span
+                    class="inline-flex items-center gap-1 font-meta-xs text-meta-xs px-2 py-1 rounded bg-[#F56565]/10 text-[#F56565] border border-[#F56565]/20"
+                  >
+                    <span class="material-symbols-outlined text-[14px]"
+                      >remove</span
+                    >
+                    12
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- Right Panel: Changes Detected -->
+      <section
+        class="flex-1 bg-surface-container flex flex-col h-full overflow-hidden p-xl"
+      >
+        <div
+          class="max-w-2xl mx-auto w-full h-full flex flex-col justify-center"
+        >
+          <div class="text-center mb-xl flex flex-col items-center">
+            <div
+              class="w-16 h-16 bg-primary-container/10 rounded-full flex items-center justify-center mb-md border border-primary-container/20"
+            >
+              <span
+                class="material-symbols-outlined text-[32px] text-primary-container"
+                >edit_document</span
+              >
+            </div>
+            <h1 class="font-display-lg text-display-lg text-on-surface mb-sm">
+              Terdeteksi Perubahan Belum Disimpan
+            </h1>
+            <p
+              class="font-body-md text-body-md text-on-surface-variant max-w-lg mx-auto"
+            >
+              Terdapat perubahan lokal pada dokumen
+              <strong class="text-on-surface">Laporan_Q3_Final.docx</strong>.
+              Simpan versi baru ini ke dalam riwayat untuk melacak progres Anda.
+            </p>
+          </div>
+          <!-- Diff Summary Mini Card -->
+          <div
+            class="bg-surface border border-outline-variant rounded-lg p-md mb-lg flex items-center justify-between"
+          >
+            <div class="flex items-center gap-md">
+              <span class="material-symbols-outlined text-on-surface-variant"
+                >data_object</span
+              >
+              <div>
+                <div
+                  class="font-body-sm text-body-sm text-on-surface font-medium"
+                >
+                  Ringkasan Perubahan
+                </div>
+                <div
+                  class="font-meta-xs text-meta-xs text-on-surface-variant mt-0.5"
+                >
+                  Berubah sejak v2.4 (10:45 AM)
+                </div>
+              </div>
+            </div>
+            <div class="flex gap-sm">
+              <div class="flex flex-col items-end">
+                <span class="font-code-label text-code-label text-[#48BB78]"
+                  >+12 baris</span
+                >
+                <span class="font-code-label text-code-label text-[#F56565]"
+                  >-4 baris</span
+                >
+              </div>
+              <button
+                class="bg-surface-variant hover:bg-outline-variant text-on-surface px-sm py-xs rounded text-body-sm transition-colors border border-outline-variant ml-sm flex items-center gap-xs"
+              >
+                <span class="material-symbols-outlined text-[16px]"
+                  >visibility</span
+                >
+                Lihat Detail Diff
+              </button>
+            </div>
+          </div>
+          <!-- Commit Form -->
+          <div
+            class="bg-surface border border-outline-variant rounded-lg p-lg shadow-sm"
+          >
+            <label
+              class="block font-title-sm text-title-sm text-on-surface mb-sm"
+              for="commit-message"
+              >Pesan Versi</label
+            >
+            <p class="font-body-sm text-body-sm text-on-surface-variant mb-md">
+              Deskripsikan perubahan apa saja yang telah Anda lakukan pada versi
+              ini agar mudah dipahami di masa mendatang.
+            </p>
+            <textarea
+              class="w-full bg-surface-container border border-outline-variant rounded-md p-md font-body-md text-body-md text-on-surface placeholder:text-outline focus:border-primary-container focus:ring-1 focus:ring-primary-container transition-colors outline-none resize-y min-h-[120px] mb-lg"
+              id="commit-message"
+              placeholder="Contoh: Menambahkan ringkasan eksekutif dan memperbarui data grafik Q3..."
+              rows="4"
+            ></textarea>
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-sm">
+                <span class="font-body-sm text-body-sm text-on-surface-variant"
+                  >Tags:</span
+                >
+                <button
+                  class="inline-flex items-center gap-1 font-meta-xs text-meta-xs px-2 py-1 rounded bg-surface-variant text-on-surface-variant border border-outline-variant hover:bg-outline-variant transition-colors"
+                >
+                  <span class="material-symbols-outlined text-[14px]">add</span>
+                  Tambah Tag
+                </button>
+              </div>
+              <div class="flex gap-md">
+                <button
+                  class="bg-transparent border border-outline-variant text-on-surface px-lg py-md rounded-md hover:bg-surface-variant transition-colors font-title-sm text-title-sm"
+                >
+                  Batal
+                </button>
+                <button
+                  class="bg-primary-container text-on-primary-container px-xl py-md rounded-md hover:opacity-90 transition-opacity font-title-sm text-title-sm flex items-center gap-sm border-none shadow-none"
+                >
+                  <span class="material-symbols-outlined text-[20px]"
+                    >save</span
+                  >
+                  Simpan Versi Baru
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

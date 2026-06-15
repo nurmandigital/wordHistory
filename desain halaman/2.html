@@ -1,0 +1,413 @@
+<!doctype html>
+
+<html class="dark" lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Beranda - wordHistory</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Geist:wght@500&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "on-secondary-container": "#003118",
+              "on-tertiary-container": "#fff7f6",
+              "on-secondary-fixed-variant": "#00522c",
+              "tertiary-fixed": "#ffdad8",
+              "surface-variant": "#2f3542",
+              "inverse-surface": "#dde2f3",
+              "surface-container": "#1a202c",
+              "surface-container-low": "#161c27",
+              "inverse-primary": "#4552c3",
+              "outline-variant": "#454653",
+              "secondary-fixed": "#88f9b0",
+              "inverse-on-surface": "#2a303d",
+              outline: "#908f9f",
+              tertiary: "#ffb3b0",
+              "surface-container-high": "#242a36",
+              background: "#0d131f",
+              "tertiary-fixed-dim": "#ffb3b0",
+              "on-error-container": "#ffdad6",
+              "on-primary-fixed": "#000965",
+              error: "#ffb4ab",
+              "on-background": "#dde2f3",
+              "on-primary-fixed-variant": "#2b38aa",
+              "surface-container-highest": "#2f3542",
+              "on-tertiary-fixed": "#410006",
+              surface: "#0d131f",
+              "primary-fixed-dim": "#bdc2ff",
+              "on-tertiary": "#68000f",
+              "surface-tint": "#bdc2ff",
+              "on-tertiary-fixed-variant": "#8c1620",
+              secondary: "#6bdc96",
+              "secondary-fixed-dim": "#6bdc96",
+              "on-surface": "#dde2f3",
+              "error-container": "#93000a",
+              "on-secondary": "#00391d",
+              "on-primary": "#0b1b94",
+              "surface-bright": "#333946",
+              "tertiary-container": "#c84446",
+              "primary-container": "#5a67d8",
+              "secondary-container": "#2ca464",
+              "on-primary-container": "#faf7ff",
+              "on-error": "#690005",
+              primary: "#bdc2ff",
+              "surface-dim": "#0d131f",
+              "on-surface-variant": "#c6c5d5",
+              "on-secondary-fixed": "#00210f",
+              "surface-container-lowest": "#080e1a",
+              "primary-fixed": "#dfe0ff",
+            },
+            borderRadius: {
+              DEFAULT: "0.125rem",
+              lg: "0.25rem",
+              xl: "0.5rem",
+              full: "0.75rem",
+            },
+            spacing: {
+              xs: "4px",
+              "container-max": "1200px",
+              xl: "48px",
+              lg: "24px",
+              sm: "8px",
+              base: "4px",
+              md: "16px",
+            },
+            fontFamily: {
+              "headline-md": ["Inter"],
+              "title-sm": ["Inter"],
+              "display-lg": ["Inter"],
+              "body-sm": ["Inter"],
+              "code-label": ["Geist"],
+              "meta-xs": ["Inter"],
+              "body-md": ["Inter"],
+            },
+            fontSize: {
+              "headline-md": [
+                "24px",
+                {
+                  lineHeight: "1.3",
+                  letterSpacing: "-0.01em",
+                  fontWeight: "600",
+                },
+              ],
+              "title-sm": ["18px", { lineHeight: "1.4", fontWeight: "600" }],
+              "display-lg": [
+                "32px",
+                {
+                  lineHeight: "1.2",
+                  letterSpacing: "-0.02em",
+                  fontWeight: "700",
+                },
+              ],
+              "body-sm": ["14px", { lineHeight: "1.5", fontWeight: "400" }],
+              "code-label": [
+                "13px",
+                { lineHeight: "1", letterSpacing: "0.02em", fontWeight: "500" },
+              ],
+              "meta-xs": ["12px", { lineHeight: "1.4", fontWeight: "500" }],
+              "body-md": ["16px", { lineHeight: "1.6", fontWeight: "400" }],
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      body {
+        background-color: #1a202c; /* Level 0 Background */
+        color: #dde2f3;
+      }
+      .surface-panel {
+        background-color: #2d3748; /* Level 1 Surface */
+      }
+      .drag-active {
+        border-color: #5a67d8 !important;
+        background-color: rgba(90, 103, 216, 0.1) !important;
+      }
+    </style>
+  </head>
+  <body class="flex h-screen overflow-hidden text-on-surface font-body-md">
+    <!-- SideNavBar -->
+    <aside
+      class="bg-surface-container dark:bg-surface-container w-[320px] h-screen border-r border-outline-variant dark:border-outline-variant flex flex-col py-lg px-md hidden md:flex shrink-0"
+    >
+      <!-- Header -->
+      <div class="mb-xl flex items-center gap-md">
+        <div
+          class="w-10 h-10 rounded-full bg-primary-container flex items-center justify-center shrink-0"
+        >
+          <span
+            class="material-symbols-outlined text-on-primary-container"
+            data-icon="history"
+            data-weight="fill"
+            style="font-variation-settings: &quot;FILL&quot; 1"
+            >history</span
+          >
+        </div>
+        <div>
+          <h1
+            class="font-headline-md text-headline-md font-bold text-primary dark:text-primary"
+          >
+            wordHistory
+          </h1>
+          <p class="font-meta-xs text-meta-xs text-on-surface-variant">
+            v2.4.1 Stable
+          </p>
+        </div>
+      </div>
+      <!-- Main Navigation -->
+      <nav class="flex-1 flex flex-col gap-sm">
+        <a
+          class="flex items-center gap-md px-md py-sm rounded-lg hover:bg-surface-variant dark:hover:bg-surface-variant transition-colors active:scale-95 duration-150 text-on-surface-variant dark:text-on-surface-variant group"
+          href="#"
+        >
+          <span
+            class="material-symbols-outlined group-hover:text-primary transition-colors"
+            data-icon="description"
+            >description</span
+          >
+          <span class="font-body-md text-body-md">Documents</span>
+        </a>
+        <a
+          class="flex items-center gap-md px-md py-sm rounded-lg hover:bg-surface-variant dark:hover:bg-surface-variant transition-colors active:scale-95 duration-150 text-on-surface-variant dark:text-on-surface-variant group"
+          href="#"
+        >
+          <span
+            class="material-symbols-outlined group-hover:text-primary transition-colors"
+            data-icon="schedule"
+            >schedule</span
+          >
+          <span class="font-body-md text-body-md">Recent</span>
+        </a>
+        <a
+          class="flex items-center gap-md px-md py-sm rounded-lg hover:bg-surface-variant dark:hover:bg-surface-variant transition-colors active:scale-95 duration-150 text-on-surface-variant dark:text-on-surface-variant group"
+          href="#"
+        >
+          <span
+            class="material-symbols-outlined group-hover:text-primary transition-colors"
+            data-icon="edit_note"
+            >edit_note</span
+          >
+          <span class="font-body-md text-body-md">Drafts</span>
+        </a>
+        <a
+          class="flex items-center gap-md px-md py-sm rounded-lg hover:bg-surface-variant dark:hover:bg-surface-variant transition-colors active:scale-95 duration-150 text-on-surface-variant dark:text-on-surface-variant group"
+          href="#"
+        >
+          <span
+            class="material-symbols-outlined group-hover:text-primary transition-colors"
+            data-icon="auto_awesome_motion"
+            >auto_awesome_motion</span
+          >
+          <span class="font-body-md text-body-md">Templates</span>
+        </a>
+        <a
+          class="flex items-center gap-md px-md py-sm rounded-lg hover:bg-surface-variant dark:hover:bg-surface-variant transition-colors active:scale-95 duration-150 text-on-surface-variant dark:text-on-surface-variant group"
+          href="#"
+        >
+          <span
+            class="material-symbols-outlined group-hover:text-primary transition-colors"
+            data-icon="inventory_2"
+            >inventory_2</span
+          >
+          <span class="font-body-md text-body-md">Archive</span>
+        </a>
+      </nav>
+      <!-- CTA -->
+      <button
+        class="mt-lg mb-xl w-full flex items-center justify-center gap-sm bg-primary-container text-on-primary-container px-md py-sm rounded-lg font-title-sm text-title-sm hover:brightness-110 active:scale-95 transition-all duration-150 shadow-sm"
+      >
+        <span class="material-symbols-outlined text-[20px]" data-icon="add"
+          >add</span
+        >
+        New Document
+      </button>
+      <!-- Footer Navigation -->
+      <div class="pt-lg border-t border-outline-variant flex flex-col gap-sm">
+        <a
+          class="flex items-center gap-md px-md py-sm rounded-lg hover:bg-surface-variant dark:hover:bg-surface-variant transition-colors active:scale-95 duration-150 text-on-surface-variant dark:text-on-surface-variant group"
+          href="#"
+        >
+          <span
+            class="material-symbols-outlined group-hover:text-primary transition-colors"
+            data-icon="settings"
+            >settings</span
+          >
+          <span class="font-body-md text-body-md">Settings</span>
+        </a>
+        <a
+          class="flex items-center gap-md px-md py-sm rounded-lg hover:bg-surface-variant dark:hover:bg-surface-variant transition-colors active:scale-95 duration-150 text-on-surface-variant dark:text-on-surface-variant group"
+          href="#"
+        >
+          <span
+            class="material-symbols-outlined group-hover:text-primary transition-colors"
+            data-icon="help"
+            >help</span
+          >
+          <span class="font-body-md text-body-md">Support</span>
+        </a>
+      </div>
+    </aside>
+    <!-- Main Content Area -->
+    <main class="flex-1 flex flex-col relative w-full h-full overflow-y-auto">
+      <!-- TopAppBar (Mobile Only) -->
+      <header
+        class="md:hidden bg-background dark:bg-background docked full-width top-0 border-b border-outline-variant dark:border-outline-variant flex justify-between items-center h-16 px-lg w-full shrink-0 z-10 transition-all duration-200 ease-in-out"
+      >
+        <div class="flex items-center gap-sm">
+          <button
+            aria-label="Menu"
+            class="p-sm text-on-surface-variant hover:text-on-surface transition-colors"
+          >
+            <span class="material-symbols-outlined" data-icon="menu">menu</span>
+          </button>
+          <h1
+            class="font-headline-md text-headline-md font-bold text-primary dark:text-primary"
+          >
+            wordHistory
+          </h1>
+        </div>
+        <div
+          class="w-8 h-8 rounded-full overflow-hidden border border-outline-variant"
+        >
+          <img
+            alt="User Avatar"
+            class="w-full h-full object-cover"
+            data-alt="A close up portrait of a professional individual against a clean, neutral background, suitable for a user avatar in a modern minimalist software application. The lighting is soft and even, typical of a professional headshot."
+            src="https://lh3.googleusercontent.com/aida-public/AB6AXuBIchIJSHAD4ptb_LumgGdwxvRakkoe1FbOoSNnWewG_0EKvLSKtpZ6L0PnQFY8AbTxUAyEYf42rjP4JJTIj2fFIEpKQ603zyc6UaEcJsWFR8PZYUEQrN0vR1IYoiOZ5mIiDk0_G0M7T5W9wgl74RiPmJxqd-7wNns6BEBB_HoNs6RLltshr3z41h6F0KNthzjL2mGi_5gj5SHRhzQ0C0SJEfJRwkyXUdx9lHkmnNqQVoH1P1V9gJwTFBTIiZuuUZPIssz9MustQQ"
+          />
+        </div>
+      </header>
+      <!-- Empty State Canvas -->
+      <div
+        class="flex-1 flex items-center justify-center p-md lg:p-xl w-full max-w-container-max mx-auto h-full"
+      >
+        <div
+          class="surface-panel w-full max-w-2xl aspect-[4/3] sm:aspect-[16/9] rounded-xl border-2 border-dashed border-[#4A5568] flex flex-col items-center justify-center p-xl text-center transition-all duration-300 ease-in-out hover:border-[#5A67D8] group"
+          id="dropzone"
+        >
+          <div
+            class="w-24 h-24 sm:w-32 sm:h-32 mb-lg flex items-center justify-center rounded-full bg-surface-variant text-on-surface-variant group-hover:text-primary group-hover:scale-110 transition-all duration-300 ease-in-out"
+          >
+            <span
+              class="material-symbols-outlined text-6xl sm:text-7xl"
+              data-icon="description"
+              data-weight="fill"
+              >description</span
+            >
+          </div>
+          <h2
+            class="font-display-lg text-display-lg text-on-surface mb-sm max-w-md mx-auto"
+          >
+            Tarik file Word (.docx) ke sini untuk mulai melacak perubahan
+          </h2>
+          <p
+            class="font-body-md text-body-md text-on-surface-variant mb-xl max-w-sm mx-auto"
+          >
+            Kami akan secara otomatis memecah riwayat versi menjadi garis waktu
+            visual yang terorganisir.
+          </p>
+          <div class="relative">
+            <input
+              accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+              class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+              id="fileInput"
+              type="file"
+            />
+            <button
+              class="bg-[#5A67D8] text-white font-title-sm text-title-sm px-lg py-3 rounded-lg hover:brightness-110 active:scale-95 transition-all duration-150 flex items-center gap-sm pointer-events-none"
+            >
+              <span class="material-symbols-outlined" data-icon="upload_file"
+                >upload_file</span
+              >
+              Pilih File Manual
+            </button>
+          </div>
+          <div class="mt-lg flex items-center gap-sm opacity-50">
+            <span class="material-symbols-outlined text-[16px]" data-icon="lock"
+              >lock</span
+            >
+            <span class="font-meta-xs text-meta-xs"
+              >Pemrosesan lokal yang aman. File tidak disimpan.</span
+            >
+          </div>
+        </div>
+      </div>
+    </main>
+    <script>
+      // Micro-interaction for Drag and Drop
+      const dropzone = document.getElementById("dropzone");
+
+      ["dragenter", "dragover", "dragleave", "drop"].forEach((eventName) => {
+        dropzone.addEventListener(eventName, preventDefaults, false);
+      });
+
+      function preventDefaults(e) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+
+      ["dragenter", "dragover"].forEach((eventName) => {
+        dropzone.addEventListener(
+          eventName,
+          () => {
+            dropzone.classList.add("drag-active");
+          },
+          false,
+        );
+      });
+
+      ["dragleave", "drop"].forEach((eventName) => {
+        dropzone.addEventListener(
+          eventName,
+          () => {
+            dropzone.classList.remove("drag-active");
+          },
+          false,
+        );
+      });
+
+      dropzone.addEventListener("drop", (e) => {
+        let dt = e.dataTransfer;
+        let files = dt.files;
+
+        if (files.length) {
+          // Simulate processing
+          const btn = dropzone.querySelector("button");
+          const originalText = btn.innerHTML;
+          btn.innerHTML =
+            '<span class="material-symbols-outlined animate-spin" data-icon="sync">sync</span> Memproses...';
+
+          setTimeout(() => {
+            btn.innerHTML = originalText;
+            // Provide visual feedback for demo
+            dropzone.classList.add(
+              "border-[#48BB78]",
+              "bg-[rgba(72,187,120,0.05)]",
+            );
+            setTimeout(() => {
+              dropzone.classList.remove(
+                "border-[#48BB78]",
+                "bg-[rgba(72,187,120,0.05)]",
+              );
+            }, 1000);
+          }, 1500);
+        }
+      });
+    </script>
+  </body>
+</html>
