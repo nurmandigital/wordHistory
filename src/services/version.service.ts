@@ -8,6 +8,7 @@ import {
   backupCorruptedMetadata,
   MetadataValidationError,
 } from "../utils/metadata-validator.js";
+import { validateVersionFile } from "../utils/version-validator.js";
 import { Metadata } from "../types/metadata.js";
 import { Version } from "../types/version.js";
 import { getParagraphs } from "./docx.service.js";
@@ -132,37 +133,46 @@ export async function saveVersion(
   if (lastVersion) {
     try {
       const lastVersionPath = path.join(versionsDir, lastVersion.filename);
-      const oldParas = await getParagraphs(lastVersionPath);
-      const newParas = await getParagraphs(documentPath);
-      const changes = compareParagraphs(oldParas, newParas);
 
-      let added = 0;
-      let modified = 0;
-      let removed = 0;
+      // Validate previous version file before generating diffSummary
+      const validation = await validateVersionFile(lastVersionPath);
+      if (!validation.valid) {
+        console.warn(
+          `⚠️ Gagal membuat diffSummary: ${validation.message} (${lastVersionPath})`,
+        );
+      } else {
+        const oldParas = await getParagraphs(lastVersionPath);
+        const newParas = await getParagraphs(documentPath);
+        const changes = compareParagraphs(oldParas, newParas);
 
-      let i = 0;
-      while (i < changes.length) {
-        if (changes[i].type === "unchanged") {
-          i++;
-        } else {
-          let R = 0;
-          while (i < changes.length && changes[i].type === "removed") {
-            R++;
+        let added = 0;
+        let modified = 0;
+        let removed = 0;
+
+        let i = 0;
+        while (i < changes.length) {
+          if (changes[i].type === "unchanged") {
             i++;
+          } else {
+            let R = 0;
+            while (i < changes.length && changes[i].type === "removed") {
+              R++;
+              i++;
+            }
+            let A = 0;
+            while (i < changes.length && changes[i].type === "added") {
+              A++;
+              i++;
+            }
+            const M = Math.min(R, A);
+            modified += M;
+            removed += R - M;
+            added += A - M;
           }
-          let A = 0;
-          while (i < changes.length && changes[i].type === "added") {
-            A++;
-            i++;
-          }
-          const M = Math.min(R, A);
-          modified += M;
-          removed += R - M;
-          added += A - M;
         }
-      }
 
-      diffSummary = { added, modified, removed };
+        diffSummary = { added, modified, removed };
+      }
     } catch (err: any) {
       console.warn("⚠️ Gagal membuat diffSummary:", err.message);
     }
@@ -193,7 +203,20 @@ export async function saveVersion(
   return versionId;
 }
 
-export function restoreVersion(documentPath: string, versionId: string): void {
+/**
+ * Restore a specific version of the document.
+ *
+ * Async because it validates version file integrity using mammoth
+ * (async DOCX parser) BEFORE creating any backup or overwriting
+ * the working document.
+ *
+ * Affected call sites:
+ * - src/commands/restore-version.ts (updated to await)
+ */
+export async function restoreVersion(
+  documentPath: string,
+  versionId: string,
+): Promise<void> {
   if (!fs.existsSync(documentPath)) {
     throw new Error(`File tidak ditemukan: ${documentPath}`);
   }
@@ -209,8 +232,10 @@ export function restoreVersion(documentPath: string, versionId: string): void {
 
   const versionPath = path.join(versionsDir, version.filename);
 
-  if (!fs.existsSync(versionPath)) {
-    throw new Error(`File versi tidak ditemukan: ${versionPath}`);
+  // Validate version file BEFORE backup or overwrite
+  const validation = await validateVersionFile(versionPath);
+  if (!validation.valid) {
+    throw new Error(`❌ ${validation.message}: ${versionPath}`);
   }
 
   // backup file sebelum restore

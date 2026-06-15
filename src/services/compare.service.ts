@@ -11,6 +11,7 @@ import {
   WordChange,
 } from "../types/comparison.js";
 import { Version } from "../types/version.js";
+import { validateVersionFile } from "../utils/version-validator.js";
 
 export interface ParagraphChange {
   type: "added" | "removed" | "unchanged";
@@ -151,33 +152,27 @@ export async function compareVersions(
     version1.filename,
   );
 
-  // Step 7: Verify files exist
-  if (!fs.existsSync(version1Path)) {
-    throw new Error(`Version file not found: ${version1Path}`);
+  // Step 7: Validate version files (existence, readability, DOCX integrity)
+  const validation1 = await validateVersionFile(version1Path);
+  if (!validation1.valid) {
+    throw new Error(`❌ ${validation1.message}: ${version1Path}`);
   }
-  if (!fs.existsSync(version2Path)) {
-    throw new Error(
-      versionId2 === "current"
-        ? `Current document not found: ${version2Path}`
-        : `Version file not found: ${version2Path}`,
-    );
+
+  if (versionId2 === "current") {
+    // For current working document, only check existence
+    if (!fs.existsSync(version2Path)) {
+      throw new Error(`Current document not found: ${version2Path}`);
+    }
+  } else {
+    const validation2 = await validateVersionFile(version2Path);
+    if (!validation2.valid) {
+      throw new Error(`❌ ${validation2.message}: ${version2Path}`);
+    }
   }
 
   // Step 8: Extract paragraphs
-  let paragraphs1: string[];
-  let paragraphs2: string[];
-
-  try {
-    paragraphs1 = await getParagraphs(version1Path);
-  } catch (error: any) {
-    throw new Error(`Failed to read version ${versionId1}: ${error.message}`);
-  }
-
-  try {
-    paragraphs2 = await getParagraphs(version2Path);
-  } catch (error: any) {
-    throw new Error(`Failed to read version ${versionId2}: ${error.message}`);
-  }
+  const paragraphs1 = await getParagraphs(version1Path);
+  const paragraphs2 = await getParagraphs(version2Path);
 
   // Step 9: Perform comparison
   const changes = compareParagraphs(paragraphs1, paragraphs2);
