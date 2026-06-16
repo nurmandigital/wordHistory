@@ -113,7 +113,6 @@ export async function saveVersion(
 
   // cek apakah ada perubahan sejak versi terakhir
   if (lastVersion && lastVersion.hash === currentHash) {
-    console.log("⚠️ Tidak ada perubahan sejak versi terakhir.");
     return null;
   }
 
@@ -197,9 +196,6 @@ export async function saveVersion(
   // simpan metadata
   saveMetadata(documentPath, metadata);
 
-  console.log("✅ Version saved");
-  console.log(versionFileName);
-
   return versionId;
 }
 
@@ -216,7 +212,7 @@ export async function saveVersion(
 export async function restoreVersion(
   documentPath: string,
   versionId: string,
-): Promise<void> {
+): Promise<string> {
   if (!fs.existsSync(documentPath)) {
     throw new Error(`File tidak ditemukan: ${documentPath}`);
   }
@@ -253,7 +249,5 @@ export async function restoreVersion(
 
   saveMetadata(documentPath, metadata);
 
-  console.log("✅ Version restored");
-  console.log(`Versi: ${versionId}`);
-  console.log(`File backup: ${backupPath}`);
+  return backupPath;
 }

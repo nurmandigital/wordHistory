@@ -62,7 +62,10 @@ const versionId = args[0]?.trim() || "";
       process.exit(1);
     }
 
-    await restoreVersion(documentPath, versionId);
+    const backupPath = await restoreVersion(documentPath, versionId);
+    console.log("✅ Version restored");
+    console.log(`Versi: ${versionId}`);
+    console.log(`File backup: ${backupPath}`);
   } catch (error: any) {
     if (error instanceof MetadataValidationError) {
       console.error(`\n❌ ${error.message}`);

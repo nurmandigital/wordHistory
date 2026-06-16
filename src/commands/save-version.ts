@@ -26,8 +26,11 @@ const message = args[0]?.trim() || undefined;
 saveVersion(documentPath, message)
   .then((versionId) => {
     if (!versionId) {
+      console.log("⚠️ Tidak ada perubahan sejak versi terakhir.");
       process.exit(0);
     }
+    console.log("✅ Version saved");
+    console.log(`${versionId}.docx`);
     if (message) {
       console.log(`📝 Message: ${message}`);
     }
