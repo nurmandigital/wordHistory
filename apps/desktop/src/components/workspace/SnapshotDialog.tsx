@@ -137,7 +137,7 @@ export function SnapshotDialog({
             </button>
             <button
               type="submit"
-              className="bg-primary hover:bg-primary/90 text-white px-md py-sm rounded-lg text-meta-xs font-semibold transition-colors flex items-center gap-xs"
+              className="bg-emerald-600 hover:bg-emerald-700 text-white px-md py-sm rounded-lg text-meta-xs font-semibold transition-colors flex items-center gap-xs"
             >
               <span className="material-symbols-outlined text-sm font-bold">
                 save

@@ -1,5 +1,3 @@
-import { Version } from "./version.js";
-
 /**
  * Represents a single paragraph change between versions
  */

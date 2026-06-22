@@ -1,10 +1,12 @@
 import { useState, useMemo, useEffect, useCallback } from "react";
 import { DocumentInfo } from "../components/documents/DocumentCard";
-import { VersionInfo, MOCK_VERSIONS } from "../mockData";
+import { VersionInfo, MOCK_VERSIONS, MOCK_COMPARISON_RESULT } from "../mockData";
+import { VersionComparisonResult } from "../../../../src/types/comparison";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { WorkspaceGridView } from "../components/workspace/WorkspaceGridView";
 import { DocumentTimelineView } from "../components/workspace/DocumentTimelineView";
 import { SnapshotDialog } from "../components/workspace/SnapshotDialog";
+import { ComparisonView } from "../components/workspace/ComparisonView";
 
 interface WorkspacePageProps {
   documents: DocumentInfo[];
@@ -41,6 +43,13 @@ export function WorkspacePage({
     type: "info" | "success";
   } | null>(null);
   const [isLoadingHistory, setIsLoadingHistory] = useState(false);
+
+  const [compareResult, setCompareResult] =
+    useState<VersionComparisonResult | null>(null);
+  const [isComparing, setIsComparing] = useState(false);
+  const [compareTargetVersionId, setCompareTargetVersionId] =
+    useState<string>("current");
+  const [showComparisonView, setShowComparisonView] = useState(false);
 
   const loadHistoryForDoc = useCallback(
     async (docId: string) => {
@@ -117,6 +126,51 @@ export function WorkspacePage({
     setTimeout(() => {
       setToast((curr) => (curr?.message === message ? null : curr));
     }, 4000);
+  };
+
+  const handleCompareVersions = async (versionId: string) => {
+    if (!selectedDoc) return;
+
+    const targetId = compareTargetVersionId;
+    setIsComparing(true);
+    addLog?.(
+      "command",
+      `Membandingkan versi ${versionId} dengan ${targetId} untuk "${selectedDoc.name}"`,
+    );
+
+    if (isTauri()) {
+      try {
+        const result = await invoke<VersionComparisonResult>(
+          "compare_document_versions",
+          {
+            path: selectedDoc.path,
+            versionId1: versionId,
+            versionId2: targetId,
+          },
+        );
+        setCompareResult(result);
+        setShowComparisonView(true);
+        addLog?.("success", "Perbandingan versi berhasil dimuat");
+      } catch (err) {
+        const errMsg = err instanceof Error ? err.message : String(err);
+        console.error("Failed to compare versions:", err);
+        alert(`Gagal membandingkan versi: ${err}`);
+        addLog?.("error", "Gagal membandingkan versi dokumen", errMsg);
+      } finally {
+        setIsComparing(false);
+      }
+    } else {
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+      setCompareResult(MOCK_COMPARISON_RESULT);
+      setShowComparisonView(true);
+      addLog?.("success", "[Standalone] Perbandingan versi berhasil dimuat");
+      setIsComparing(false);
+    }
+  };
+
+  const handleCloseComparison = () => {
+    setShowComparisonView(false);
+    setCompareResult(null);
   };
 
   const handleOpenDocument = async (doc: DocumentInfo) => {
@@ -585,6 +639,31 @@ export function WorkspacePage({
   };
 
   if (selectedDoc) {
+    if (showComparisonView && compareResult) {
+      return (
+        <div className="flex-1 flex flex-col overflow-hidden bg-background">
+          <ComparisonView
+            result={compareResult}
+            onClose={handleCloseComparison}
+          />
+          {toast && (
+            <div
+              className={`fixed bottom-lg right-lg z-50 flex items-center gap-sm px-md py-sm rounded-lg shadow-lg text-body-sm border transition-all duration-300 transform translate-y-0 ${
+                toast.type === "success"
+                  ? "bg-green-600 text-white font-medium border-green-500"
+                  : "bg-surface-container-high text-on-surface border-primary/20"
+              }`}
+            >
+              <span className="material-symbols-outlined text-md">
+                {toast.type === "success" ? "check_circle" : "info"}
+              </span>
+              <span>{toast.message}</span>
+            </div>
+          )}
+        </div>
+      );
+    }
+
     return (
       <div className="flex-1 flex flex-col overflow-hidden bg-background">
         <DocumentTimelineView
@@ -603,6 +682,10 @@ export function WorkspacePage({
           addLog={addLog}
           isLoadingHistory={isLoadingHistory}
           reloadHistory={() => loadHistoryForDoc(selectedDoc.id)}
+          compareTargetVersionId={compareTargetVersionId}
+          setCompareTargetVersionId={setCompareTargetVersionId}
+          onCompareVersions={handleCompareVersions}
+          isComparing={isComparing}
         />
 
         {toast && (

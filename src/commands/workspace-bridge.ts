@@ -6,6 +6,7 @@ import {
   getDocumentHistory,
 } from "../services/workspace.service.js";
 import { saveVersion, restoreVersion } from "../services/version.service.js";
+import { compareVersions } from "../services/compare.service.js";
 
 async function main() {
   const args = process.argv.slice(2);
@@ -65,6 +66,19 @@ async function main() {
         }
         await restoreVersion(docPath, versionId);
         console.log(JSON.stringify({ success: true }));
+        break;
+      }
+      case "compare": {
+        const docPath = args[1];
+        const versionId1 = args[2];
+        const versionId2 = args[3];
+        if (!docPath || !versionId1 || !versionId2) {
+          throw new Error(
+            "Path dokumen, versionId1, dan versionId2 harus disediakan",
+          );
+        }
+        const result = await compareVersions(docPath, versionId1, versionId2);
+        console.log(JSON.stringify(result));
         break;
       }
       default:

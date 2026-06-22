@@ -138,6 +138,12 @@ fn open_document(path: String) -> Result<(), String> {
     }
 }
 
+#[tauri::command]
+fn compare_document_versions(path: String, version_id1: String, version_id2: String) -> Result<serde_json::Value, String> {
+    let output = run_cli_bridge(vec!["compare", &path, &version_id1, &version_id2])?;
+    serde_json::from_str(&output).map_err(|e| format!("Failed to parse JSON: {}", e))
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -151,7 +157,8 @@ pub fn run() {
             save_document_version,
             restore_document_version,
             select_document_file,
-            open_document
+            open_document,
+            compare_document_versions
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

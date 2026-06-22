@@ -225,3 +225,73 @@ A task is considered complete only if:
 - Tests pass
 - No new errors introduced
 - User-approved scope respected
+
+---
+
+# Auto Agent Routing
+
+Setiap prompt user akan di-detect berdasarkan kata kunci. AI otomatis memilih agent yang tepat tanpa perlu tag manual.
+
+## Routing Rules
+
+### 1. Analisis / Eksplorasi → `explore`
+
+**Trigger keywords:** "analisis", "pahami", "struktur", "cek kode", "cari", "telusuri", "apa itu", "bagaimana", "jelasin", "show me", "find", "explore", "search"
+
+**Aksi:** Jelajahi codebase, baca file, grep, tanpa modifikasi.
+
+### 2. Eksplorasi Dalam → `explorer`
+
+**Trigger keywords:** "flow", "dependency", "route", "framework", "module", "arsitektur", "business flow"
+
+**Aksi:** Analisis project structure, dependency graph, dan business flow tanpa modifikasi.
+
+### 3. Audit / Review → `reviewer`
+
+**Trigger keywords:** "review", "audit", "cek", "periksa", "evaluasi", "code quality"
+
+**Aksi:** Audit correctness, security, performance, consistency, backward compatibility, duplicate logic.
+
+### 4. Planning → `planner`
+
+**Trigger keywords:** "rencana", "plan", "task breakdown", "impact", "risk", "implementasi"
+
+**Aksi:** Bikin implementation plan, impact analysis, task decomposition, risk assessment.
+
+### 5. Implementasi / Fix → `implementer`
+
+**Trigger keywords:** "fix", "implement", "tambah", "buat", "ubah", "perbaiki", "kerjakan", "add", "create", "change", "modify", "code", "build"
+
+**Aksi:** Tulis kode production-ready, ikutin existing pattern, backward compatible.
+
+### 6. Dokumentasi → `documenter`
+
+**Trigger keywords:** "dokumentasi", "doc", "README", "CHANGELOG", "SYSTEM_MAP", "API_MAP", "update map"
+
+**Aksi:** Update dokumentasi project.
+
+## Composite Workflow
+
+Untuk task kompleks, AI bisa menggunakan beberapa agent berurutan:
+
+```
+planner → implementer → reviewer
+```
+
+**Trigger keywords:** "kerjakan task ini full", "handle this end-to-end", "complete workflow"
+
+Atau:
+
+```
+explore → reviewer
+```
+
+**Trigger keywords:** "audit full", "periksa semuanya"
+
+## Single-Prompt Multiple Agents
+
+Jika prompt user mencakup beberapa task sekaligus (misal: "audit codebase lalu fix masalahnya"), AI akan:
+1. Jalankan `reviewer` dulu
+2. Ambil hasilnya
+3. Lanjut ke `implementer` untuk fix
+4. Opsional: `reviewer` lagi untuk verifikasi

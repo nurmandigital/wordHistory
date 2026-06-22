@@ -1,4 +1,5 @@
 import { DocumentInfo } from "./components/documents/DocumentCard";
+import { VersionComparisonResult } from "../../../src/types/comparison";
 
 export interface VersionInfo {
   id?: string;
@@ -138,4 +139,103 @@ export const MOCK_VERSIONS: Record<string, VersionInfo[]> = {
       },
     },
   ],
+};
+
+export const MOCK_COMPARISON_RESULT: VersionComparisonResult = {
+  documentName: "Laporan Keuangan 2026.docx",
+  oldVersion: {
+    id: "V2",
+    filename: "V2.docx",
+    hash: "abc123",
+    createdAt: "2026-06-14T14:15:00.000Z",
+    note: "Penyesuaian neraca saldo & biaya operasional kuartal I",
+    paragraphCount: 6,
+  },
+  newVersion: {
+    id: "V3",
+    filename: "V3.docx",
+    hash: "def456",
+    createdAt: "2026-06-15T20:30:00.000Z",
+    note: "Revisi final setelah audit internal kuartal I",
+    paragraphCount: 8,
+  },
+  paragraphs: [
+    {
+      index: 0,
+      type: "unchanged",
+      oldContent: "Laporan Keuangan Kuartal I Tahun 2026",
+      newContent: "Laporan Keuangan Kuartal I Tahun 2026",
+    },
+    {
+      index: 1,
+      type: "modified",
+      oldContent:
+        "Berdasarkan hasil audit internal yang dilakukan pada bulan Mei 2026, terdapat beberapa penyesuaian yang perlu dilakukan.",
+      newContent:
+        "Berdasarkan hasil audit internal dan eksternal yang dilakukan pada bulan Mei-Juni 2026, terdapat beberapa penyesuaian signifikan yang perlu dilakukan.",
+      wordChanges: [
+        { type: "unchanged", value: "Berdasarkan hasil audit internal ", position: 0 },
+        { type: "added", value: "dan eksternal ", position: 0 },
+        { type: "unchanged", value: "yang dilakukan pada bulan Mei", position: 0 },
+        { type: "added", value: "-Juni ", position: 0 },
+        { type: "unchanged", value: "2026, terdapat beberapa penyesuaian ", position: 0 },
+        { type: "added", value: "signifikan ", position: 0 },
+        { type: "unchanged", value: "yang perlu dilakukan.", position: 0 },
+      ],
+    },
+    {
+      index: 2,
+      type: "added",
+      oldContent: null,
+      newContent:
+        "Menambahkan tabel rincian laba-rugi divisi marketing untuk periode Januari-Maret 2026.",
+    },
+    {
+      index: 3,
+      type: "added",
+      oldContent: null,
+      newContent:
+        "Melampirkan opini auditor eksternal dari Kantor Akuntan Publik Terdaftar.",
+    },
+    {
+      index: 4,
+      type: "unchanged",
+      oldContent: "Neraca saldo per 31 Maret 2026 menunjukkan posisi keuangan yang sehat.",
+      newContent: "Neraca saldo per 31 Maret 2026 menunjukkan posisi keuangan yang sehat.",
+    },
+    {
+      index: 5,
+      type: "removed",
+      oldContent:
+        "Estimasi biaya tidak terduga pada lampiran 2 telah dihapus karena tidak relevan dengan kondisi aktual.",
+      newContent: null,
+    },
+    {
+      index: 6,
+      type: "modified",
+      oldContent: "Total aset perusahaan tercatat sebesar Rp 45,2 miliar.",
+      newContent: "Total aset perusahaan tercatat sebesar Rp 47,8 miliar setelah penyesuaian.",
+      wordChanges: [
+        { type: "unchanged", value: "Total aset perusahaan tercatat sebesar Rp ", position: 0 },
+        { type: "removed", value: "45,2", position: 0 },
+        { type: "added", value: "47,8", position: 0 },
+        { type: "unchanged", value: " miliar.", position: 0 },
+        { type: "added", value: " setelah penyesuaian.", position: 0 },
+      ],
+    },
+    {
+      index: 7,
+      type: "unchanged",
+      oldContent: "Laporan ini telah disetujui oleh Direktur Keuangan.",
+      newContent: "Laporan ini telah disetujui oleh Direktur Keuangan.",
+    },
+  ],
+  summary: {
+    totalParagraphs: 8,
+    addedParagraphs: 2,
+    removedParagraphs: 1,
+    modifiedParagraphs: 2,
+    unchangedParagraphs: 3,
+  },
+  comparedAt: "2026-06-22T12:00:00.000Z",
 };

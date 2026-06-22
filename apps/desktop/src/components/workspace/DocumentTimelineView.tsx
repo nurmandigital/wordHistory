@@ -23,6 +23,10 @@ interface DocumentTimelineViewProps {
   ) => void;
   isLoadingHistory?: boolean;
   reloadHistory?: () => Promise<void>;
+  compareTargetVersionId: string;
+  setCompareTargetVersionId: (id: string) => void;
+  onCompareVersions: (versionId: string) => Promise<void>;
+  isComparing: boolean;
 }
 
 export function DocumentTimelineView({
@@ -41,6 +45,10 @@ export function DocumentTimelineView({
   addLog,
   isLoadingHistory = false,
   reloadHistory,
+  compareTargetVersionId,
+  setCompareTargetVersionId,
+  onCompareVersions,
+  isComparing,
 }: DocumentTimelineViewProps) {
   const [restoreTargetVersion, setRestoreTargetVersion] =
     useState<VersionInfo | null>(null);
@@ -428,117 +436,76 @@ export function DocumentTimelineView({
                     </div>
                   </div>
                 ) : (
-                  <div className="space-y-lg max-w-[800px]">
-                    <div className="bg-surface-container rounded-xl p-md border border-outline-variant/20">
-                      <h3 className="text-body-sm font-bold text-on-surface mb-sm flex items-center gap-xs">
-                        <span className="material-symbols-outlined text-secondary">
-                          diff
-                        </span>
-                        Perubahan di Versi {currentVersion.version}
-                      </h3>
-                      <p className="text-meta-xs text-on-surface-variant mb-md">
-                        Dibandingkan dengan versi sebelumnya.
-                      </p>
-
-                      <div className="space-y-md">
-                        {/* Added Changes */}
-                        <div>
-                          <div className="flex items-center gap-xs text-meta-xs text-secondary font-bold mb-xs">
-                            <span className="material-symbols-outlined text-sm">
-                              add_circle
-                            </span>
-                            <span>
-                              Ditambahkan ({currentVersion.changes.added.length}
-                              )
-                            </span>
-                          </div>
-                          {currentVersion.changes.added.length > 0 ? (
-                            <ul className="bg-secondary/5 border border-secondary/20 rounded-lg p-sm space-y-xs">
-                              {currentVersion.changes.added.map(
-                                (addText, idx) => (
-                                  <li
-                                    key={idx}
-                                    className="text-body-sm text-secondary flex items-start gap-xs"
-                                  >
-                                    <span className="font-bold select-none">
-                                      +
-                                    </span>
-                                    <span>{addText}</span>
-                                  </li>
-                                ),
-                              )}
-                            </ul>
-                          ) : (
-                            <p className="text-meta-xs text-on-surface-variant/75 italic p-xs">
-                              Tidak ada penambahan teks.
-                            </p>
-                          )}
-                        </div>
-
-                        {/* Deleted Changes */}
-                        <div>
-                          <div className="flex items-center gap-xs text-meta-xs text-error font-bold mb-xs">
-                            <span className="material-symbols-outlined text-sm">
-                              remove_circle
-                            </span>
-                            <span>
-                              Dihapus ({currentVersion.changes.deleted.length})
-                            </span>
-                          </div>
-                          {currentVersion.changes.deleted.length > 0 ? (
-                            <ul className="bg-error/5 border border-error/20 rounded-lg p-sm space-y-xs">
-                              {currentVersion.changes.deleted.map(
-                                (delText, idx) => (
-                                  <li
-                                    key={idx}
-                                    className="text-body-sm text-error flex items-start gap-xs"
-                                  >
-                                    <span className="font-bold select-none">
-                                      -
-                                    </span>
-                                    <span>{delText}</span>
-                                  </li>
-                                ),
-                              )}
-                            </ul>
-                          ) : (
-                            <p className="text-meta-xs text-on-surface-variant/75 italic p-xs">
-                              Tidak ada penghapusan teks.
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Content Diff Simulator Visualizer */}
-                    <div className="bg-surface-container rounded-xl p-md border border-outline-variant/20">
-                      <h3 className="text-body-sm font-bold text-on-surface mb-sm">
-                        Visualizer Dokumen (Sederhana)
-                      </h3>
-                      <div className="p-md bg-background rounded-lg border border-outline-variant/15 text-body-sm font-serif leading-relaxed text-on-surface/90 space-y-sm max-h-[300px] overflow-y-auto">
-                        <p className="font-bold text-center text-on-surface/50 border-b border-outline-variant/10 pb-xs mb-md">
-                          PRATINJAU DOKUMEN - VERSI {currentVersion.version}
+                  <div className="space-y-md max-w-[800px]">
+                    {currentVersion.id ? (
+                      <div className="bg-surface-container rounded-xl p-md border border-outline-variant/20">
+                        <h3 className="text-body-sm font-bold text-on-surface mb-sm flex items-center gap-xs">
+                          <span className="material-symbols-outlined text-secondary text-lg">
+                            compare_arrows
+                          </span>
+                          Bandingkan Versi {currentVersion.version}
+                        </h3>
+                        <p className="text-meta-xs text-on-surface-variant mb-sm">
+                          Bandingkan dengan versi lain atau dokumen saat ini:
                         </p>
-                        <p>
-                          Dokumen ini berisi draf laporan kerja yang diaudit
-                          secara berkala untuk keperluan transparansi laporan
-                          keuangan.
-                        </p>
-                        {currentVersion.changes.added.map((addText, idx) => (
-                          <p
-                            key={idx}
-                            className="bg-secondary/10 border-l-2 border-secondary pl-xs text-on-surface"
+
+                        <div className="space-y-sm">
+                          <select
+                            value={compareTargetVersionId}
+                            onChange={(e) =>
+                              setCompareTargetVersionId(e.target.value)
+                            }
+                            className="w-full px-sm py-xs rounded-lg bg-surface border border-outline-variant/30 text-body-sm text-on-surface focus:outline-none focus:border-blue-600"
                           >
-                            {addText}
-                          </p>
-                        ))}
+                            <option value="current">
+                              Versi Saat Ini (Current)
+                            </option>
+                            {versionsList
+                              .filter((v) => v.id !== currentVersion.id)
+                              .map((v) => (
+                                <option key={v.id} value={v.id || ""}>
+                                  {v.version} — {v.timestamp}
+                                </option>
+                              ))}
+                          </select>
+
+                          <button
+                            onClick={() => {
+                              if (currentVersion.id) {
+                                onCompareVersions(currentVersion.id);
+                              }
+                            }}
+                            disabled={
+                              isComparing || !compareTargetVersionId
+                            }
+                            className="w-full flex items-center justify-center gap-xs py-sm rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-body-sm font-semibold transition-colors disabled:opacity-50 disabled:pointer-events-none shadow-sm"
+                          >
+                            {isComparing ? (
+                              <>
+                                <span className="loader-inline w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                                Membandingkan...
+                              </>
+                            ) : (
+                              <>
+                                <span className="material-symbols-outlined text-sm">
+                                  compare_arrows
+                                </span>
+                                Bandingkan
+                              </>
+                            )}
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="text-center py-lg text-on-surface-variant">
+                        <span className="material-symbols-outlined text-3xl mb-sm block">
+                          compare_arrows
+                        </span>
                         <p>
-                          Kami berkomitmen untuk terus meningkatkan kualitas
-                          audit internal guna menyajikan akurasi data yang
-                          optimal.
+                          Pilih versi dengan ID valid untuk membandingkan.
                         </p>
                       </div>
-                    </div>
+                    )}
                   </div>
                 )
               ) : (
@@ -605,7 +572,7 @@ export function DocumentTimelineView({
                     await executeRestoreVersion(target);
                   }
                 }}
-                className="bg-primary hover:bg-primary/90 text-white px-md py-sm rounded-lg text-meta-xs font-semibold transition-colors flex items-center gap-xs shadow-lg shadow-primary/20 disabled:opacity-50"
+                className="bg-amber-500 hover:bg-amber-600 text-slate-950 px-md py-sm rounded-lg text-meta-xs font-semibold transition-colors flex items-center gap-xs shadow-lg shadow-amber-500/20 disabled:opacity-50"
               >
                 Restore
               </button>
